@@ -67,7 +67,7 @@ int main(int argc, char *argv[] )
   header=(struct GRD_HEADER *)calloc(1,sizeof(struct GRD_HEADER));
   double wesn[6];
 #else  /* new GMT API */
-  void *API;                        /* The API control structure */
+  struct GMTAPI_CTRL  *API;                        /* The API control structure */
   struct GMT_GRID *G = NULL;        /* Structure to hold output grid */
   struct GMT_GRID_HEADER *header = NULL;
 #endif
@@ -543,6 +543,7 @@ int main(int argc, char *argv[] )
   // this would be nice, but it saometimes gave a double free error, need to check
   //GMT_end (argc, argv);
 #else
+  /* temp fix */
   GMT_Destroy_Session (API);
 #endif
 

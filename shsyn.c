@@ -38,7 +38,9 @@ int main(int argc, char **argv )
   GMT_PRECISION *gmtval;
   char grdfilename[2000]="";
   FILE *out;
-  void *API;   
+#ifndef USE_GMT4
+  struct GMTAPI_CTRL  *API;
+#endif
 #ifdef BE_VERBOSE
   verbose=TRUE;
 #else 
@@ -903,6 +905,7 @@ int main(int argc, char **argv )
 #ifdef USE_GMT4
     GMT_end (argc, argv);
 #else
+    /* temp fix */
     GMT_Destroy_Session (API);
 #endif
   }

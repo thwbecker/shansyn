@@ -67,8 +67,8 @@ void fit_base_functions(double, double, double *, double *, struct mod *, double
 /* model2scatter.c */
 /* modmodellmax.c */
 /* mygrdio.c */
-void grid_output(int, char *, float *, int, int, double, double, double, double, double, double, int, char **, int, unsigned short, void **);
-void my_gmt_write_grd(float *, unsigned short, int, char **, char *, int, int, double, double, double, double, double, double, void **);
+void grid_output(int, char *, float *, int, int, double, double, double, double, double, double, int, char **, int, unsigned short, struct GMTAPI_CTRL **);
+void my_gmt_write_grd(float *, unsigned short, int, char **, char *, int, int, double, double, double, double, double, double, struct GMTAPI_CTRL **);
 /* myopen.c */
 FILE *myopen(char *, char *);
 FILE *myopen_wn(char *, char *, char *);
@@ -162,8 +162,6 @@ double erfcc(double);
 double betai(double, double, double);
 double betacf(double, double, double);
 /* sphex_lin_reg.c */
-void sphex_lin_reg(double *,double *,double *, double *,double *,
-		   double *,int ,int ,int ,double *);
 /* spline.c */
 void splint(double *, double *, double *, int, double, float *);
 double *vector(long, long);
@@ -171,6 +169,7 @@ void free_vector(double *, long, long);
 /* splinesc.c */
 double spline_norm_damping(int, int, int);
 /* test.c */
+/* test_gmt.c */
 /* test_intel_stdio.c */
 /* transpose.c */
 /* write_coefficients.c */

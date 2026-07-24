@@ -13,7 +13,7 @@ void grid_output(int out_mode,char *grdfilename,
 		 COMP_PRECISION ymax,
 		 COMP_PRECISION dx,COMP_PRECISION dy,
 		 int argc,char **argv,
-		 int lmax,BOOLEAN verbose, void **API)
+		 int lmax,BOOLEAN verbose, struct GMTAPI_CTRL  **API)
 {
 
   switch(out_mode){
@@ -51,7 +51,7 @@ void my_gmt_write_grd(float *phival, BOOLEAN verbose,
 		      COMP_PRECISION xmin, COMP_PRECISION xmax,
 		      COMP_PRECISION ymin,COMP_PRECISION ymax,
 		      COMP_PRECISION dx, COMP_PRECISION dy,
-		      void **API)
+		      struct GMTAPI_CTRL  **API)
 {
 #ifdef USE_GMT4  
   struct GRD_HEADER grd;
