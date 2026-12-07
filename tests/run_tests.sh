@@ -110,6 +110,13 @@ paste c.ab c2.ab | awk 'NR==1{print $1;next}{printf("%22.15e %22.15e\n",($1+$3)/
 $bdir/extract_layer m.m.ab 750 2> /dev/null > a.ab
 check "extract_layer between layers (linear)" $(relerr a.ab cmid.ab)
 
+# Legendre functions beyond degree ~1850, where the unscaled recursion
+# failed: normalization and orthogonality with Gauss-Legendre quadrature
+lt=2500
+err=$(for m in 0 600 1200 1800 2400 2500; do $bdir/plotlegendre $lt $m 2 6 2> /dev/null; done | \
+    awk 'BEGIN{mx=0}{a=$3+0;b=$4+0;if(a<0)a=-a;if(b<0)b=-b;if(a>mx)mx=a;if(b>mx)mx=b}END{printf("%.2e",mx*1e5)}')
+check "Legendre functions l=$lt, 1e5 x max quadrature error" $err
+
 # least squares, only if compiled with LAPACK support
 lmls=8
 randab $lmls 4 1 0 > cl.ab

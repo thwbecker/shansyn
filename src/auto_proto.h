@@ -105,6 +105,8 @@ void plgndr2(float *, int, double *, int);
 double slgndr(int, int, double);
 void pdtheta_lgndr(double *, int, double *, double *, int, double *, int);
 /* plotlegendre.c */
+void legendre_colatitude_profile(int, int, int);
+void legendre_quadrature_check(int, int);
 /* powercorr.c */
 double calc_correlation_model(struct mod *, int, int, int, int, int *);
 double calc_total_power_model(struct mod *, int, int);

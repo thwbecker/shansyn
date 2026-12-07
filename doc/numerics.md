@@ -63,7 +63,16 @@ small values so that sin(theta)^m does not underflow. In tests, they
 agreed with SHTOOLS to about 6e-11 up to degree 2700, and with the
 same recursion in 60 digit arithmetic to about 2e-11 up to degree
 5000. Without the exponent scaling (versions before 2026), results
-were inaccurate above degree ~1850.
+were inaccurate above degree ~1850. examples/06_legendre.sh plots
+functions at degree 4000 and checks their normalization with
+Gauss-Legendre quadrature (plotlegendre form 6); the errors were about
+1e-15 to 1e-13 up to degree 4000.
+
+The Gauss-Legendre weights (src/gauleg.c, used by shana mode 2 and
+plotlegendre) had relative errors up to ~1e-6 near the poles for about
+1000 points in versions before 2026, because the single precision
+convergence tolerance was used; they now agree with weights computed
+in 40 digit arithmetic to about 2e-12.
 
 Grids are read and written in single precision, which limits the
 accuracy of round trips to about 1e-8 relative.

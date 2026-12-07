@@ -115,7 +115,11 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
   previously always used FFT mode.
 - shsyn: the upper bounds xmax, ymax are adjusted to xmin + n dinc so
   that the grid header matches the computed nodes.
-- Legendre functions are accurate beyond degree ~1850.
+- Legendre functions are accurate beyond degree ~1850, see
+  examples/06_legendre.sh.
+- Gauss-Legendre weights (shana mode 2, plotlegendre) were computed with
+  the single precision tolerance and had relative errors up to ~1e-6
+  near the poles for about 1000 points.
 - The repository was reorganized (sources in src/), unused files and
   Makefile rules for programs that could not be built (shsyn-xsection,
   single precision versions) were removed. shsyn-xsection and

@@ -331,6 +331,11 @@ plotlegendre l m [n, 100] [form, 0]
 	       2 for Gauss quadrature points with weights
 	       3 for physical normalization, single points
 	       4 dP_l^m/d (ArcCos(x)), first derivatives
+	       5 physical normalization at n evenly spaced colatitudes,
+	         output is colatitude (degrees) X_l^m
+	       6 check with l+1 point Gauss-Legendre quadrature (exact for
+	         these products), output is
+	         l m 2pi int X_lm^2 dx - 1   2pi int X_lm X_l-1,m dx
 ```
 
 ## calc_pt_corr

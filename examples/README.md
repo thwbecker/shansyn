@@ -16,10 +16,11 @@ into the work directory.
 | 03_layered_model.sh | synthetic | layered models, extract_layer, power and correlation with depth, radial correlation |
 | 04_earth_relief.sh | GMT remote data (@earth_relief_30m_g) | power spectrum of topography, degree 30 map |
 | 05_tomography.sh | two tomography models from the SEATREE repository on GitHub | maps at 2800 km, correlation with depth |
+| 06_legendre.sh | none | associated Legendre functions at degree 4000, underflow of the unscaled recursion, normalization check |
 
 Examples 04 and 05 download data and need an internet connection (05
 also needs curl). Both can also be given local files, see the comments
 at the top of the scripts.
 
-    make examples                       # runs 01 to 03
-    bash examples/run_all.sh bin/x86_64 1   # runs all five
+    make examples                       # runs 01 to 03 and 06
+    bash examples/run_all.sh bin/x86_64 1   # runs all six

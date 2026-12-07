@@ -9,7 +9,7 @@
 sdir=$(cd $(dirname $0); pwd)
 bdir=${1-$sdir/../bin/$(uname -m | awk '{print(tolower($1))}')}
 remote=${2-0}
-list="01_scalar_field 02_vector_field 03_layered_model"
+list="01_scalar_field 02_vector_field 03_layered_model 06_legendre"
 if [ $remote -eq 1 ]; then
     list="$list 04_earth_relief 05_tomography"
 fi
