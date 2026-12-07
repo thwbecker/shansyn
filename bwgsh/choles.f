@@ -166,8 +166,8 @@ c---------------------------------------------------------------------------
 c---- given a row of A (rowa) and the corresponding datum (dat), add their
 c---- contribution to the matrix A^tA and the vector A^td
 c---
-      integer nunk,ilata,ncoef
-      
+      integer nunk,ncoef,i1,j1
+      integer*8 ilata,k1
       CPREC rowa(nunk),ata(ilata),atd(nunk),dat
 
       k1=0

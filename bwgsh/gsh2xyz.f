@@ -7,16 +7,15 @@ c       $Id: gsh2xyz.f,v 1.4 2006/08/25 20:56:47 becker Exp $
 c
 c expand a spherical harmonic expansion to xyz
 c
-
-	parameter(lmx=55)
-	character namein*80,nameout*80,chlmax*3,chialpha*1
-	dimension y((lmx+1)**2)
-     &         ,ypp((lmx-1)*(2*lmx+6))
-     &         ,ytp((lmx-1)*(2*lmx+6))
-     &         ,ypppp((lmx-3)*(2*lmx+10))
-     &         ,ytppp((lmx-3)*(2*lmx+10))
-	double precision wkspc(9*(2*lmx+1))
-	dimension cmod((LMX+1)**2)
+c     2026: double precision, arrays allocated at run time (the
+c     coefficient array was too small for 2phi and 4phi models with
+c     lmax >= 39), and the degree limit of the expansion (lmaxuser)
+c     is applied (it had no effect before)
+c
+	implicit double precision (a-h,o-z)
+	character namein*1000,nameout*1000,chlmax*4,chialpha*1
+	double precision, allocatable :: y(:),ypp(:),ytp(:),ypppp(:),
+     &       ytppp(:),wkspc(:),cmod(:)
 c
 c	input parameters
 c
@@ -45,34 +44,35 @@ c--------------------relative perturbation and we need percent
 !
 !       compute number of coefficients
 !
-	if(ialpha.eq.0)then
-	   ncoef=(lmax+1)**2
-	elseif(ialpha.le.2)then
-	   ncoef=(lmax-1)*(2*lmax+6)
-	else
-	   ncoef=(lmax-3)*(2*lmax+10)
-	endif
+	ncoef=ncoef_gsh(lmax,ialpha)
+	allocate(cmod(ncoef))
 c
 c       read in coefficients
 c
 	read(1,*)(cmod(i),i=1,ncoef)
 	close(1)
-	do k=1,80
+	do k=1,1000
 	   if(namein(k:k).eq.' ')goto2
 	enddo
  2	continue
 c
-c       limit lmax?
+c       limit lmax? the coefficients are ordered by degree, so the
+c       first ncoef(lmaxuser) of them are used
 c
+	if(lmaxuser.gt.lmax)stop "cannot expand beyond lmax of the model"
 	lmax=lmaxuser		! user can filter-lapo 2004-04-03
-	write(chlmax,'(i3.3)')lmax
+	ncoef=ncoef_gsh(lmax,ialpha)
+	lmx=max(lmax,4)
+	allocate(y((lmx+1)**2),ypp((lmx-1)*(2*lmx+6)),
+     &       ytp((lmx-1)*(2*lmx+6)),ypppp((lmx-3)*(2*lmx+10)),
+     &       ytppp((lmx-3)*(2*lmx+10)),wkspc(9*(2*lmx+1)))
+	write(chlmax,'(i4.4)')lmax
 	write(chialpha,"(i1.1)")ialpha
 c	nameout=namein(1:k-1)//".eps"//chialpha//"."//chlmax//'.xyz'
 	nameout=namein(1:k-1)//'.xyz'
 	open(2,file=nameout)
 
 	igrid=0
-	if(lmax.gt.lmx)stop "l too big"
 	xtmp = xincr/2.d0
 	do xlat=-90.d0+xtmp,90.d0-xtmp,xincr ! lon loop
 	   do xlon=0.d0,360.d0-xincr,xincr ! lat loop
@@ -113,4 +113,18 @@ c-------------------------------generalized SH for fourth order tensor
 	enddo
 
 	close(2)
+	end
+c---------------------------------------------------------------------------
+	integer function ncoef_gsh(lmax,ialpha)
+c---- number of coefficients up to lmax for the scalar (0), 2phi (2),
+c---- and 4phi (4) expansions
+	integer lmax,ialpha
+	if(ialpha.eq.0)then
+	   ncoef_gsh=(lmax+1)**2
+	elseif(ialpha.le.2)then
+	   ncoef_gsh=(lmax-1)*(2*lmax+6)
+	else
+	   ncoef_gsh=(lmax-3)*(2*lmax+10)
+	endif
+	return
 	end

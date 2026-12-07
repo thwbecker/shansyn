@@ -60,16 +60,19 @@ c----------------------------------------------------------------
 #include "prec.h"
 
       subroutine ylmv4(xlat,xlon,lmax,y,ypp,ytp,ypppp,ytppp,d)
+c     all in double precision (was single precision, with the phase
+c     factor exp(i m phi) accumulated in single precision)
+      implicit double precision (a-h,o-z)
       dimension y((lmax+1)**2)
      1         ,ypp((lmax-1)*(2*lmax+6))
      1         ,ytp((lmax-1)*(2*lmax+6))
      1         ,ypppp((lmax-3)*(2*lmax+10))
      1         ,ytppp((lmax-3)*(2*lmax+10))
       double precision theta,d(9*(2*lmax+1))
-      complex cfac,dfac
+      double complex cfac,dfac
       data radian/57.295779513082321d0/,rr4pi/0.282094791773878d0/
       theta=(90.d0-xlat)/radian
-      dfac=cexp(cmplx(0.d0,xlon/radian))
+      dfac=exp(dcmplx(0.d0,xlon/radian))
       k=0
       ka=0
       ka4=0
@@ -83,10 +86,10 @@ c     l < 2
             do m=0,l            ! m loop
                k=k+1
                ind=ind+1
-               y(k) = d(ind) * real(cfac) ! scalar a
+               y(k) = d(ind) * dble(cfac) ! scalar a
                if(m.ne.0) then ! m != 0 
                   k=k+1
-                  y(k)=d(ind)* aimag(cfac) ! scalar b
+                  y(k)=d(ind)* dimag(cfac) ! scalar b
                endif
                cfac=cfac*dfac
             enddo
@@ -98,21 +101,21 @@ c     l < 2
             cfac=rr4pi * sqrt(dfloat(i2lp1))
             do m=0,l            ! m loop
                k=k+1
-               y(k)=d(ind)*real(cfac) ! scalar a 
+               y(k)=d(ind)*dble(cfac) ! scalar a
                ! 2phi
                ka=ka+1
-               ypp(ka) = -d(indp)*real(cfac)  ! real a
-               ytp(ka) = -d(indp)*aimag(cfac) ! imag a
+               ypp(ka) = -d(indp)*dble(cfac)  ! real a
+               ytp(ka) = -d(indp)*dimag(cfac) ! imag a
                ka1=ka+1
                ypp(ka1)= -ytp(ka)
                ytp(ka1)=  ypp(ka)
                ka=ka+1
                if(m.ne.0) then ! m != 0 
                   k=k+1
-                  y(k)=d(ind)*aimag(cfac)
+                  y(k)=d(ind)*dimag(cfac)
                   ka=ka+1
-                  ypp(ka)= -d(indm)*real(cfac)   ! real b 
-                  ytp(ka)= +d(indm)*aimag(cfac)  ! imag b
+                  ypp(ka)= -d(indm)*dble(cfac)   ! real b
+                  ytp(ka)= +d(indm)*dimag(cfac)  ! imag b
                   ka1=ka+1
                   ypp(ka1)=-ytp(ka)
                   ytp(ka1)= ypp(ka)
@@ -133,19 +136,19 @@ c     l < 2
           cfac=rr4pi*sqrt(dfloat(i2lp1))
           do m=0,l
              k=k+1
-             y(k)=d(ind)*real(cfac)
+             y(k)=d(ind)*dble(cfac)
              ! 2phi
              ka=ka+1
-             ypp(ka)= -d(indp)*real(cfac)
-             ytp(ka)= -d(indp)*aimag(cfac)
+             ypp(ka)= -d(indp)*dble(cfac)
+             ytp(ka)= -d(indp)*dimag(cfac)
              ka1=ka+1
              ypp(ka1)= -ytp(ka)
              ytp(ka1)=  ypp(ka)
              ka=ka+1
              ! 4phi
              ka4=ka4+1
-             ypppp(ka4)= -d(indp4)*real(cfac)
-             ytppp(ka4)= -d(indp4)*aimag(cfac)
+             ypppp(ka4)= -d(indp4)*dble(cfac)
+             ytppp(ka4)= -d(indp4)*dimag(cfac)
              ka41=ka4+1
              ypppp(ka41)= -ytppp(ka4)
              ytppp(ka41)=  ypppp(ka4)
@@ -153,19 +156,19 @@ c     l < 2
              if(m.ne.0) then
                 ! scalar
                 k=k+1
-                y(k)=d(ind)*aimag(cfac)
+                y(k)=d(ind)*dimag(cfac)
                 ! 2phi
                 ka=ka+1
-                ypp(ka)= -d(indm)*real(cfac)
-                ytp(ka)= +d(indm)*aimag(cfac)
+                ypp(ka)= -d(indm)*dble(cfac)
+                ytp(ka)= +d(indm)*dimag(cfac)
                 ka1=ka+1
                 ypp(ka1)= -ytp(ka)
                 ytp(ka1)=  ypp(ka)
                 ka=ka+1
                 ! 4phi
                 ka4=ka4+1
-                ypppp(ka4)= -d(indm4)*real(cfac)
-                ytppp(ka4)= +d(indm4)*aimag(cfac)
+                ypppp(ka4)= -d(indm4)*dble(cfac)
+                ytppp(ka4)= +d(indm4)*dimag(cfac)
                 ka41=ka4+1
                 ypppp(ka41)= -ytppp(ka4)
                 ytppp(ka41)=  ypppp(ka4)

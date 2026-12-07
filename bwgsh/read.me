@@ -1,6 +1,29 @@
 This directory is copied/slightly modified from Lapo Boschi's bwgsh
 code's "form" subdirectory. See below for original comments.
 
+Changes in 2026 (written with Claude, an AI assistant by Anthropic):
+
+- double precision throughout (prec.h, ylmv4.f, xyz2gsh.f, gsh2xyz.f);
+  round trips gsh2xyz -> xyz2gsh recover random coefficients to about
+  1e-14 relative, compared to about 1e-5 before
+- arrays are allocated at run time, there are no fixed limits on lmax
+  (was 40 in xyz2gsh and 55 in gsh2xyz) or on the number of data points
+  (was 35000); xyz2gsh no longer stores the full matrix A
+- xyz2gsh passed an undeclared single precision scalar as the double
+  precision workspace of ylmv4, gsh2xyz had a coefficient array that
+  was too small for 2phi and 4phi models with lmax >= 39 (crash), and
+  its "interrupt expansion at l=" option had no effect
+- xyz2gsh writes the coefficients with 15 digits
+
+rotmx2.f is unchanged: its d^l_mN(theta), N = 0, 2, 4, were checked for
+orthonormality with Gauss-Legendre quadrature, with errors of about
+1e-12 up to l = 1000.
+
+xyz2gsh solves the least squares problem with normal equations, whose
+cost grows as about ncoef^2 per datum, i.e. about lmax^6 for global
+grids; 2phi with lmax = 40 on a 2 degree grid took about 3 minutes on
+the test machine. ../tests/run_bwgsh_tests.sh runs round trip tests.
+
 ________________________________________________________________________________
 
 

@@ -82,6 +82,8 @@ Each program prints its usage with -h.
     doc/        documentation
     bwgsh/      generalized spherical harmonics routines from Boschi and
                 Woodhouse (2006), a separate package with its own makefile
+                (cd bwgsh; make), binaries in bin/, tests in
+                tests/run_bwgsh_tests.sh, see bwgsh/read.me
 
 ## Tomography models
 
@@ -120,6 +122,9 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
 - Gauss-Legendre weights (shana mode 2, plotlegendre) were computed with
   the single precision tolerance and had relative errors up to ~1e-6
   near the poles for about 1000 points.
+- bwgsh: double precision throughout, no fixed limits on lmax and the
+  number of data points, and fixes of two memory errors, see
+  bwgsh/read.me.
 - The repository was reorganized (sources in src/), unused files and
   Makefile rules for programs that could not be built (shsyn-xsection,
   single precision versions) were removed. shsyn-xsection and
