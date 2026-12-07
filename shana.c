@@ -537,13 +537,12 @@ int main(int argc, char *argv[] )
 	     minphi,maxphi,dphi,mintheta,maxtheta,dtheta,
 	     vectors, calculate_derivatives,pixelreg,damping);
   if(verbose)
-    fprintf(stderr,"%s: Done.\n",argv[0]);
+    fprintf(stderr,"%s:\tdone.\n",argv[0]);
 
 #ifdef USE_GMT4
   // this would be nice, but it saometimes gave a double free error, need to check
   //GMT_end (argc, argv);
 #else
-  /* temp fix */
   GMT_Destroy_Session (API);
 #endif
 

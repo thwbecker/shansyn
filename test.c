@@ -7,7 +7,7 @@ void main (int argc, char **argv)
   //double w=0, e=360, s=-90, n=90, dx = 2, dy = 2;
   double w=0,e=360,s=-89,n=89,dx= 1.40625,dy= 1.4015748031496063;
   float *a;
-  char *this=CNULL;
+  char *this=NULL;
   struct GRD_HEADER grd;
   GMT_begin (argc, argv);
   GMT_grd_init (&grd, argc, argv, FALSE);
@@ -32,5 +32,5 @@ void main (int argc, char **argv)
   }
   */
 
-  GMT_free ((void *)a);
+  GMT_Free ((void *)a);
 }
