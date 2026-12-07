@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: shsyn.c,v 1.19 2004/03/10 18:05:19 becker Exp becker $ */
 /* 
    routine to expand spherical harmonic coefficients into
    a field
@@ -61,19 +60,23 @@ int main(int argc, char **argv )
   //
   switch(argc){
   case 1:{
-    break;}
+    break;
+  }
   case 2:{
     sscanf(argv[1],DATA_FSCAN_FORMAT,&dincx);
-    break;}
+    break;
+  }
   case 3:{
     sscanf(argv[1],DATA_FSCAN_FORMAT,&dincx);
     sscanf(argv[2],"%i",&sum_mode);
-    break;}
+    break;
+  }
   case 4:{
     sscanf(argv[1],DATA_FSCAN_FORMAT,&dincx);
     sscanf(argv[2],"%i",&sum_mode);
     check_out_mode(argv[3],&out_mode,grdfilename);
-    break;}
+    break;
+  }
   case 8:{
     sscanf(argv[1],DATA_FSCAN_FORMAT,&dincx);
     sscanf(argv[2],"%i",&sum_mode);
@@ -99,15 +102,24 @@ int main(int argc, char **argv )
   }
   default:{
     phelp(argv[0]);
-    exit(-1);}
+    exit(-1);
+  }
   }
   if(dincx <= 0.0){
     fprintf(stderr,"%s: spatial increment should be >= 0, dx: %g\n",
 	    argv[0],dincx);
     exit(-1);
   }
-  if(ymax < ymin){tmp=ymin;ymin=ymax;ymax=tmp;}
-  if(xmax < xmin){tmp=xmin;xmin=xmax;xmax=tmp;}
+  if(ymax < ymin){
+    tmp=ymin;
+    ymin=ymax;
+    ymax=tmp;
+  }
+  if(xmax < xmin){
+    tmp=xmin;
+    xmin=xmax;
+    xmax=tmp;
+  }
   if((ymin< -90)||(ymax > 90)){
     fprintf(stderr,"%s: latitude should be between -90 and 90, ymin: %g ymax: %g\n",
 	    argv[0],ymin,ymax);
@@ -204,9 +216,9 @@ int main(int argc, char **argv )
 
     if((out_mode==TWO_GRDS)||(out_mode==GRADIENT)){
       /*
-	 avoid the poles: nlat nodes at cell centers, the previous
-	 version wrote a header with nlat-1 rows and a different
-	 spacing
+	avoid the poles: nlat nodes at cell centers, the previous
+	version wrote a header with nlat-1 rows and a different
+	spacing
       */
       dy = 180.0/(COMP_PRECISION)nlat;
       ymax =  90.0 - dy/2.0;
@@ -254,7 +266,7 @@ int main(int argc, char **argv )
   for(i=0;i < nlat;i++)
     y[i] = cos(thetamin + (COMP_PRECISION)i*dtheta);
   /*
-     read the coefficients
+    read the coefficients
   */
   if((ap=(COMP_PRECISION *)malloc((size_t)nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL ||
      (bp=(COMP_PRECISION *)malloc((size_t)nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL){
@@ -263,8 +275,8 @@ int main(int argc, char **argv )
   }
   read_ab(ap,bp,lmax,argv[0],IN_FILE,nr_of_coeff_sets,lmsize,verbose);
   /*
-     work space for one latitude ring: Legendre functions,
-     derivatives, Fourier coefficients and function values
+    work space for one latitude ring: Legendre functions,
+    derivatives, Fourier coefficients and function values
   */
   nout = (calcder)?(2):(1);	/* number of output fields */
   nlon1 = nlon + wrap_around;	/* repeat phi = 0 at 360 for FFT */
@@ -363,7 +375,7 @@ int main(int argc, char **argv )
 	    argv[0],min,avg/((COMP_PRECISION)(nlon1*nlat)),max);
   }
   /*
-     output
+    output
   */
   switch(out_mode){
   case ASCII_STDOUT:
@@ -501,13 +513,14 @@ void read_ab(COMP_PRECISION *ap, COMP_PRECISION *bp,
 		   (bp+i*lmsize+POSLM(l, m))))!=2){
 	  fprintf(stderr,"%s: A B read error, set=%i l=%i m=%i\n",mainname,i,l,m);
 	  fprintf(stderr,"%s: expecting %i sets of coefficients\n",mainname,nr_of_coeff_sets);
-	  exit(-1);}
+	  exit(-1);
+	}
       }
     }
   }
   if(verbose){
     fprintf(stderr,"%s: read %i sets of coefficients with lmax=%i \n",
-	   mainname,nr_of_coeff_sets,lmax);
+	    mainname,nr_of_coeff_sets,lmax);
     for(l=0;l<=lmax && l<5;l++){
       fprintf(stderr,"%s: ",mainname);
       for(i=0;i<nr_of_coeff_sets;i++){
@@ -626,8 +639,8 @@ void ring_synthesis_coeff(int out_mode, int lmax, COMP_PRECISION y,
 	dpt *= kfac;
 	if(out_mode == TWO_GRDS){
 	  /*
-	     u_phi   = (BP P_m - AT D) cos + (-AP P_m - BT D) sin
-	     u_theta = (AP D + BT P_m) cos + ( BP D - AT P_m) sin
+	    u_phi   = (BP P_m - AT D) cos + (-AP P_m - BT D) sin
+	    u_theta = (AP D + BT P_m) cos + ( BP D - AT P_m) sin
 	  */
 	  c[m]       +=  bp[ip]*pm  - at[ip]*dpt;
 	  s[m]       += -ap[ip]*pm  - bt[ip]*dpt;
@@ -635,8 +648,8 @@ void ring_synthesis_coeff(int out_mode, int lmax, COMP_PRECISION y,
 	  s[lmax1+m] +=  bp[ip]*dpt - at[ip]*pm;
 	}else{
 	  /*
-	     1/sin(theta) d_phi f = BP P_m cos - AP P_m sin
-	     d_theta f            = AP D cos   + BP D sin
+	    1/sin(theta) d_phi f = BP P_m cos - AP P_m sin
+	    d_theta f            = AP D cos   + BP D sin
 	  */
 	  c[m]       +=  bp[ip]*pm;
 	  s[m]       += -ap[ip]*pm;

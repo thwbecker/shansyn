@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: mod_modelbase.c,v 1.8 2009/04/16 00:55:29 becker Exp $ */
 #include "shansyn.h"
 
 /*
@@ -93,15 +92,23 @@ int main(int argc, char **argv)
   // allocate memory for new model
   model[1].radial_type=mode;
   model[1].n=order;
+  /*
+     the new model holds scalar A and B coefficients only; these flags
+     were not set, so that write_model could use unallocated arrays
+  */
+  model[1].is_gsh=0;
+  model[1].vector_field=FALSE;
   lms= (int)((((COMP_PRECISION)model[0].lmax)+1.0)
 	     *(((COMP_PRECISION)model[0].lmax)+2)/2.0);
   model[1].a=(COMP_PRECISION **)malloc(sizeof(COMP_PRECISION *)*model[1].n);
   model[1].b=(COMP_PRECISION **)malloc(sizeof(COMP_PRECISION *)*model[1].n);
-  if(!model[1].a || !model[1].b)MEMERROR;
+  if(!model[1].a || !model[1].b)
+    MEMERROR;
   for(i=0;i<model[1].n;i++){
     model[1].a[i]=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*lms);
     model[1].b[i]=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*lms);
-    if(!model[1].a[i] || !model[1].b[i])MEMERROR;
+    if(!model[1].a[i] || !model[1].b[i])
+      MEMERROR;
   }
   fprintf(stderr,"%s: converting to type %s model of order %i, damping: %g/%g times RMS\n",
 	  argv[0],(mode==CHEBYSHEV?"Chebyshev":"splines"),
@@ -238,5 +245,7 @@ void fit_base_functions(COMP_PRECISION lambda,
 	  *(model[1].b[i]+POSLM(l,m)) = 0.0;
     }
   *vr = 1.0 - *vr/totdatasize;
-  free(c);free(y);free(x);
+  free(c);
+  free(y);
+  free(x);
 }

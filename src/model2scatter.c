@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: model2scatter.c,v 1.3 2009/04/16 00:55:29 becker Exp becker $ */
 #include "shansyn.h"
 
 //

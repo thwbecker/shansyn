@@ -1,9 +1,8 @@
 c
 c     code by boschi & woodhouse (GJI, 2006). distribution from SPICE website/Lapo Boschi as of 08/2006
 c
-c     minor changes by twb@usc.edu
+c     minor changes by thwbecker@post.harvard.edu
 c
-c     $Id: xyz2gsh.f,v 1.5 2006/08/25 20:56:38 becker Exp becker $
 c
 c---find expansion of xyz function over generalized (N=2 or N=4) or scalar spherical
 c---harmonics (N=0) by solution of least squares problem. needed to express

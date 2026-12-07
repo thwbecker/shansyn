@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: plgndr.c,v 1.16 2009/04/16 00:55:29 becker Exp becker $ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -12,7 +11,7 @@
 
    part of shana and shsyn
 
-   (C) Thorsten Becker, becker@eps.harvard.edu 
+   (C) Thorsten Becker, thwbecker@post.harvard.edu
 
 
    Calculate associated Legendre polynomials of max order 
@@ -147,8 +146,8 @@ void  plgndr(COMP_PRECISION *y, int nlat,
       s1 = yj * plg_cmp1[m] * s0;
       P(m+1,m,j) = (e == 0)?(s1):(ldexp(s1,e));
       /*
-	 the rest, i.e. P l m up to P lmax m from stable recurrence
-	 formula P_l^m= fact1 * x * P_{l-1}^m - fact2 * P_{l-2}^m
+	the rest, i.e. P l m up to P lmax m from stable recurrence
+	formula P_l^m= fact1 * x * P_{l-1}^m - fact2 * P_{l-2}^m
       */
       for(l=m+2;l <= lmax;l++){
 	ip = POSLM(l,m);
@@ -363,8 +362,8 @@ void  pdtheta_lgndr(COMP_PRECISION *y, int nlat, COMP_PRECISION *p,
 	/*
 
 	  d X_ll /d theta = l cot(theta) X_ll 
-	                  = l X_ll y/sqrt(1-y^2)
-			  from B.123
+	  = l X_ll y/sqrt(1-y^2)
+	  from B.123
 	*/
 	DPTHETA(l,l,j) =  trigf[j] * y[j] * ((COMP_PRECISION)l) * P(l,l,j);
 	/* 

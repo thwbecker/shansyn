@@ -2,7 +2,6 @@
 
    see COPYRIGHT for license 
 
-   $Id: shana.c,v 1.30 2009/04/16 00:55:29 becker Exp becker $ 
 
 */
 #include "shana.h"
@@ -43,7 +42,7 @@ void spline(COMP_PRECISION *,COMP_PRECISION *,
 
 
    
-   (c) Thorsten Becker 1999 - 2009 twb@usc.edu
+   (c) Thorsten Becker 1999 - 2009 thwbecker@post.harvard.edu
 
 
 */
@@ -83,7 +82,8 @@ int main(int argc, char *argv[] )
   API = GMT_Create_Session (argv[0], 2U, 0, NULL);
 #endif
   
-  if(argc > 1 && strcmp(argv[1],"-h") == 0 )argc=-9;
+  if(argc > 1 && strcmp(argv[1],"-h") == 0 )
+    argc=-9;
 
   calculate_derivatives=vectors=FALSE;
   lmax=DEF_LMAX;
@@ -99,7 +99,8 @@ int main(int argc, char *argv[] )
   }
   case 2:{
     sscanf(argv[1],"%i",&lmax);
-    break;}
+    break;
+  }
   case 3:{
     sscanf(argv[1],"%i",&lmax);
     check_opmode(argv[2],&opmode,filename,
@@ -118,26 +119,31 @@ int main(int argc, char *argv[] )
     check_opmode(argv[2],&opmode,filename,
 		 &vectors,&calculate_derivatives);
     sscanf(argv[3],"%i",&intmode);
-    sscanf(argv[4],"%lf",&tmpd);damping = (COMP_PRECISION) tmpd;
+    sscanf(argv[4],"%lf",&tmpd);
+    damping = (COMP_PRECISION) tmpd;
     break;
   }
   default:{
     phelp(argv[0]);
-    exit(-1);}}
+    exit(-1);
+  }}
 
   lmsize= (int)((((COMP_PRECISION)lmax)+1.0)*(((COMP_PRECISION)lmax)+2)/2.0);
   lmax1 = lmax+1;
   lmc = lmsize*2 - lmax1;
   if(lmax >= 0){
-    if(verbose)fprintf(stderr,"%s: expansion to l_max=%i, DOF %i-1\n",argv[0],lmax,lmc);
+    if(verbose)
+      fprintf(stderr,"%s: expansion to l_max=%i, DOF %i-1\n",argv[0],lmax,lmc);
   }else {
     fprintf(stderr,"%s: expansion to l_max=%i doesn't make sense\n",argv[0],lmax);
-    phelp(argv[0]);exit(-1);
+    phelp(argv[0]);
+    exit(-1);
   }
   if(opmode < 0){
     flip=1;
     opmode*= -1;
-    if(verbose)fprintf(stderr,"%s: latitudes are flipped\n",argv[0]);
+    if(verbose)
+      fprintf(stderr,"%s: latitudes are flipped\n",argv[0]);
   }
   if(intmode == GAUSSIAN)
     fprintf(stderr,"%s: WARNING: Gaussian mode interpolates onto l_max+1 latitudes and aliases any power above l_max\n",
@@ -159,12 +165,15 @@ int main(int argc, char *argv[] )
 
     */
   case BLOCK:{
-    if(verbose)fprintf(stderr,"%s: expecting binary block on offset (grid) coordinates\n",argv[0]);
+    if(verbose)
+      fprintf(stderr,"%s: expecting binary block on offset (grid) coordinates\n",argv[0]);
     rc =fread(&nlat,sizeof(int),1,stdin);
     rc+=fread(&nlon,sizeof(int),1,stdin);
-    if(verbose)fprintf(stderr,"%s: read dimensions expecting nlon:%i times nlat:%i values\n",
-		       argv[0],nlon,nlat);
-    myrealloc_dp(&func,(nlontimesnlat=nlon*nlat));zero_dp(func,nlontimesnlat);
+    if(verbose)
+      fprintf(stderr,"%s: read dimensions expecting nlon:%i times nlat:%i values\n",
+	      argv[0],nlon,nlat);
+    myrealloc_dp(&func,(nlontimesnlat=nlon*nlat));
+    zero_dp(func,nlontimesnlat);
     rc+=fread(func,sizeof(DATA_PRECISION)*nlontimesnlat,1,stdin);
     minmax(&min,&max,&avg,func,nlontimesnlat);
     //
@@ -242,12 +251,16 @@ int main(int argc, char *argv[] )
       *(cloc+os1+1)=LATITUDE2THETA(*(cloc+os1+1));
       nrp++;
       os1 += 2;
-      myrealloc_dp(&cloc,2*nrp);myrealloc_dp(&func,nrp);
+      myrealloc_dp(&cloc,2*nrp);
+      myrealloc_dp(&func,nrp);
     }
     nrp--;
-    if(verbose)fprintf(stderr,"%s: read %i points\n",argv[0],nrp);
+    if(verbose)
+      fprintf(stderr,"%s: read %i points\n",argv[0],nrp);
     if(!nrp){
-      fprintf(stderr,"%s: Exiting, no data.\n",argv[0]);exit(-1);}
+      fprintf(stderr,"%s: Exiting, no data.\n",argv[0]);
+      exit(-1);
+    }
     minmax(&min,&max,&avg,func,nrp);
     if((opmode == CONTOUR)&&(intmode != LEAST_SQUARES))	/* contour input */
       if(nrp!=1)
@@ -259,8 +272,9 @@ int main(int argc, char *argv[] )
 		    argv[0],90.0/(COMP_PRECISION)lmax,lmax);
 	  }
     
-    if(verbose)fprintf(stderr,"%s: min=%10g avg=%10g max=%10g\n",
-		       argv[0],min,avg/((COMP_PRECISION)(nrp)),max);
+    if(verbose)
+      fprintf(stderr,"%s: min=%10g avg=%10g max=%10g\n",
+	      argv[0],min,avg/((COMP_PRECISION)(nrp)),max);
     break;
   } 
     /* 
@@ -540,7 +554,8 @@ int main(int argc, char *argv[] )
     break;
   }
   default:{
-    fprintf(stderr,"%s: opmode %i is not supported\n",argv[0],opmode);exit(-1);
+    fprintf(stderr,"%s: opmode %i is not supported\n",argv[0],opmode);
+    exit(-1);
   }}
   if((opmode!=CONTOUR) && (opmode!=POINTS_FOR_A_MATRIX) && (opmode!=POINTS_FOR_AVEC_MATRIX) 
      && (opmode!=POINTS_FOR_A_MATRIX_ASCII)&& (opmode!=POINTS_FOR_AVEC_MATRIX_ASCII)	\
@@ -554,7 +569,8 @@ int main(int argc, char *argv[] )
       exit(-1);
     }
   }
-  if(verbose)fprintf(stderr,"%s: input done, computing coefficients...\n",argv[0]);
+  if(verbose)
+    fprintf(stderr,"%s: input done, computing coefficients...\n",argv[0]);
   calc_coeff(&func,lmax,nlon,nlat,argv[0],opmode,cloc,nrp,intmode,verbose,
 	     minphi,maxphi,dphi,mintheta,maxtheta,dtheta,
 	     vectors, calculate_derivatives,pixelreg,damping);
@@ -726,7 +742,8 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	myrealloc_dp(func,nrp2);
 	for(i=0;i < nrp2;i++)	/* assign */
 	  *(*func+i) = tmp_dfunc[i];
-	free(tmp_dfunc);free(tmp_cloc);
+	free(tmp_dfunc);
+	free(tmp_cloc);
       }
       /*
 
@@ -790,14 +807,17 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
       dnorm = sqrt(dnorm);
       fprintf(stderr,"%s: solution DOF: %i solution norm: %.5e VR(1-chi/|x|): %.1f%%\n",
 	      program,nsize[1],norm,(1-sqrt(chi2)/dnorm)*100);
-      free(aflt_copy);free(sigma);		/* no use anymore  */
+      free(aflt_copy);
+      free(sigma);		/* no use anymore  */
 
       /* 
 	 output of solution 
       */
       fprintf(stdout,"%i\n",lmax);
       if(vectors){
-	fprintf(stdout,COEFF_DATA_FORMAT,0.0,0.0);fprintf(stdout,"\t");fprintf(stdout,COEFF_DATA_FORMAT,0.0,0.0); /* no degree zero term */
+	fprintf(stdout,COEFF_DATA_FORMAT,0.0,0.0);
+	fprintf(stdout,"\t");
+	fprintf(stdout,COEFF_DATA_FORMAT,0.0,0.0); /* no degree zero term */
 	fprintf(stdout,"\n");
 	
 	for(j=0,l=1;l <= lmax;l++){
@@ -935,13 +955,15 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	 x coordinates (0 to 2 pi) if pixel registration, shift from original values 
 	 to mid of cell
       */    
-      myrealloc_cp(&x,nlon);zero_cp(x,nlon);
+      myrealloc_cp(&x,nlon);
+      zero_cp(x,nlon);
       for(j=0,phi=minphi; j < nlon;j++,phi += dphi)
 	x[j]= phi;
       /* 
 	 y coordinates, form 0 (north) to pi (south), y is cos(theta)
       */
-      myrealloc_cp(&y,nlat);zero_cp(y,nlat);
+      myrealloc_cp(&y,nlat);
+      zero_cp(y,nlat);
       // shouldn't use dtheta since this is positive by definition
       tmp=(COMP_PRECISION)(maxtheta-mintheta)/(COMP_PRECISION)(nlat-1);
       // y coords from now on are in cos(theta)
@@ -951,9 +973,9 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
       }
       if(intmode == QUADRATURE){
 	/*
-	   recompute nodes in double precision since the grid bounds
-	   were passed as single precision; the first longitude is
-	   snapped to a multiple of half the spacing
+	  recompute nodes in double precision since the grid bounds
+	  were passed as single precision; the first longitude is
+	  snapped to a multiple of half the spacing
 	*/
 	tmp = TWOPI/(COMP_PRECISION)phisumlim;
 	x0 = 0.5*tmp*rint((COMP_PRECISION)minphi/(0.5*tmp));
@@ -976,14 +998,14 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	      acos(y[thetasumlim-1]));
 #endif
       /*
-	 latitude ring nodes (absc, cos(theta)) and weights, such that
-	 sum_i wring[i] g(absc[i]) approximates int_{-1}^{1} g(x) dx
+	latitude ring nodes (absc, cos(theta)) and weights, such that
+	sum_i wring[i] g(absc[i]) approximates int_{-1}^{1} g(x) dx
       */
       switch(intmode){
       case TRAPEZOIDAL:
 	/*
-	   simple sum with sin(theta) d theta per ring; if the range
-	   includes the poles, the pole values were halved above
+	  simple sum with sin(theta) d theta per ring; if the range
+	  includes the poles, the pole values were halved above
 	*/
 	if(verbose)
 	  fprintf(stderr,"%s: simple summation in theta\n",program);
@@ -995,9 +1017,9 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	break;
       case QUADRATURE:
 	/*
-	   Clenshaw-Curtis (poles included) or Fejer's first rule (pixel
-	   type registration), exact for band limited fields with
-	   lmax <= (nlat-1)/2
+	  Clenshaw-Curtis (poles included) or Fejer's first rule (pixel
+	  type registration), exact for band limited fields with
+	  lmax <= (nlat-1)/2
 	*/
 	if(verbose)
 	  fprintf(stderr,"%s: %s quadrature in theta\n",program,
@@ -1012,8 +1034,8 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	break;
       case GAUSSIAN:
 	/*
-	   interpolate data onto lmax+1 Gauss points with splines,
-	   then use Gauss-Legendre quadrature
+	  interpolate data onto lmax+1 Gauss points with splines,
+	  then use Gauss-Legendre quadrature
 	*/
 	if(verbose)
 	  fprintf(stderr,"%s: Using Gaussian integration in theta...\n",program);
@@ -1058,15 +1080,17 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	      splint(y-1,tmp_func-1,sndder-1,nlat,absc[i],(*func+k+os1+i));
 	  }
 	}
-	free(tmp_func);free(sndder);
+	free(tmp_func);
+	free(sndder);
 	break;
       default:{
 	fprintf(stderr,"%s: block mode: integration mode %i not implemented.\n",program, intmode);
-	phelp(program);exit(-1);
+	phelp(program);
+	exit(-1);
 	break;
       }}
       /*
-	 analysis, Fourier sums along rings, then Legendre sums
+	analysis, Fourier sums along rings, then Legendre sums
       */
       normfac = TWO_PI/((COMP_PRECISION)(phisumlim));
       mymalloc_cp(&ca,lmsize);
@@ -1084,7 +1108,7 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
       block_analysis(*func,nlat,nlon,nring,phisumlim,absc,wring,x,
 		     lmax,vectors,normfac,ca,cb,cat,cbt);
       /*
-	 output
+	output
       */
       fprintf(stdout,"%i\n",lmax);
       for(l=0;l <= lmax;l++){
@@ -1126,7 +1150,8 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	 using delta functions
       */
 
-      if(verbose)fprintf(stderr,"%s: Initializing...\n",program);
+      if(verbose)
+	fprintf(stderr,"%s: Initializing...\n",program);
       /* Legendre functions */
       /* check if space needed smaller than MEMLIMIT */
       memneeded=lmsize*nrp*sizeof(COMP_PRECISION)/ONE_MEGABYTE;
@@ -1136,8 +1161,10 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	  fprintf(stderr,"%s: using individual function calls for Assoc. Legendre pol.\n",
 		  program);
       }else{
-	if(verbose)fprintf(stderr,"%s: constructing Assoc. legendre functions...\n",program);
-	myrealloc_cp(&p,lmsize*nrp);zero_cp(p,lmsize*nrp);
+	if(verbose)
+	  fprintf(stderr,"%s: constructing Assoc. legendre functions...\n",program);
+	myrealloc_cp(&p,lmsize*nrp);
+	zero_cp(p,lmsize*nrp);
 	plgndr2(cloc,nrp,p,lmax);
       }
       /* 
@@ -1224,7 +1251,8 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	    fprintf(stdout,COEFF_DATA_FORMAT,ctmp[0],ctmp[1]);
 	    fprintf(stdout,"\n");
 	  }
-	  if(verbose)fprintf(stderr,"%s: l=%i\r",program,l);
+	  if(verbose)
+	    fprintf(stderr,"%s: l=%i\r",program,l);
 	}
       }else{
 	/* 
@@ -1282,7 +1310,8 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 	    fprintf(stdout,"\n");
 	  }
 	}
-	if(verbose)fprintf(stderr,"\n");
+	if(verbose)
+	  fprintf(stderr,"\n");
       }
       break;
     }
@@ -1414,7 +1443,8 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
   if(verbose)
     fprintf(stderr,"%s: A matrix: %i data locations (%i values), %i free parameters, m: %i n: %i, dmode %i dfac %g\n",
 	    program,nrp,nrp2,lmc,asize[0],asize[1],damping_mode,damping);
-  if(verbose)fprintf(stderr,"%s: Initializing A matrix...\n",program);
+  if(verbose)
+    fprintf(stderr,"%s: Initializing A matrix...\n",program);
   myrealloc_cp(a,asize[2]);
   for(i=0;i < asize[2];i++)
     *(*a+i) = 0.0;			/* init as zero */
@@ -1422,8 +1452,9 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
 #define LOC_AIJ(i,j) (*(*a + aij(i,j,asize[0],asize[1],fortran_style)))
 
   /* legendre functions */
-  if(verbose)fprintf(stderr,"%s: constructing Assoc. legendre functions...lmsize %i nrp %i\n",
-		     program,lmsize,nrp);
+  if(verbose)
+    fprintf(stderr,"%s: constructing Assoc. legendre functions...lmsize %i nrp %i\n",
+	    program,lmsize,nrp);
   mycalloc_cp(&p,lmsize * nrp);
   /* 
 
@@ -1453,8 +1484,8 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
 
   for(ip=0;ip < nrp;ip++){		    /* loop through points */
     /*
-       1/|sin(theta)|, consistent with the Legendre functions; at the
-       poles, the limits are used, see vector_basis_factors()
+      1/|sin(theta)|, consistent with the Legendre functions; at the
+      poles, the limits are used, see vector_basis_factors()
     */
     yp = cos((COMP_PRECISION)cloc[ip*2+1]);
     sint = sqrt(fabs((1.0-yp)*(1.0+yp)));
@@ -1496,14 +1527,18 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
 	      if(m == 0){
 		if(k == 0){
 		  /* Blm phi */
-		  LOC_AIJ(i,j) = (tmp_a);j++;
+		  LOC_AIJ(i,j) = (tmp_a);
+		  j++;
 		  /* Clm phi */
-		  LOC_AIJ(i,j) = (-tmp_b);j++;
+		  LOC_AIJ(i,j) = (-tmp_b);
+		  j++;
 		}else{
 		  /* Blm theta */
-		  LOC_AIJ(i,j) = (tmp_b);j++;
+		  LOC_AIJ(i,j) = (tmp_b);
+		  j++;
 		  /* Clm theta */
-		  LOC_AIJ(i,j) = (tmp_a);j++;
+		  LOC_AIJ(i,j) = (tmp_a);
+		  j++;
 		}
 	      }else{
 		tmp2 = (COMP_PRECISION)m* (COMP_PRECISION)(*(cloc+ip*2)); /* m * phi */
@@ -1512,24 +1547,32 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
 
 
 		/*
-		   the 1/sin(theta) d_phi terms: d_phi (A cos + B sin) =
-		   m (B cos - A sin); the previous version used A cos + B sin
-		   for these, inconsistent with shsyn and block analysis
+		  the 1/sin(theta) d_phi terms: d_phi (A cos + B sin) =
+		  m (B cos - A sin); the previous version used A cos + B sin
+		  for these, inconsistent with shsyn and block analysis
 		*/
 		if(k == 0){
 		  /* Blm phi */
-		  LOC_AIJ(i,j) = (-tmp_a * sinmphi);j++;
-		  LOC_AIJ(i,j) = ( tmp_a * cosmphi);j++;
+		  LOC_AIJ(i,j) = (-tmp_a * sinmphi);
+		  j++;
+		  LOC_AIJ(i,j) = ( tmp_a * cosmphi);
+		  j++;
 		  /* Clm phi */
-		  LOC_AIJ(i,j) = (-tmp_b * cosmphi);j++;
-		  LOC_AIJ(i,j) = (-tmp_b * sinmphi);j++;
+		  LOC_AIJ(i,j) = (-tmp_b * cosmphi);
+		  j++;
+		  LOC_AIJ(i,j) = (-tmp_b * sinmphi);
+		  j++;
 		}else{
 		  /* Blm theta */
-		  LOC_AIJ(i,j) = (tmp_b * cosmphi);j++;
-		  LOC_AIJ(i,j) = (tmp_b * sinmphi);j++;
+		  LOC_AIJ(i,j) = (tmp_b * cosmphi);
+		  j++;
+		  LOC_AIJ(i,j) = (tmp_b * sinmphi);
+		  j++;
 		  /* Clm theta */
-		  LOC_AIJ(i,j) = (-tmp_a * sinmphi);j++;
-		  LOC_AIJ(i,j) = ( tmp_a * cosmphi);j++;
+		  LOC_AIJ(i,j) = (-tmp_a * sinmphi);
+		  j++;
+		  LOC_AIJ(i,j) = ( tmp_a * cosmphi);
+		  j++;
 		}
 	      }
 	    }
@@ -1537,12 +1580,15 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
 	}else{			/* scalar */
 	  for(m=0;m <= l;m++){
 	    if(m == 0){
-	      LOC_AIJ(i,j) = P(l,m,ip)/loc_sigma;j++;
+	      LOC_AIJ(i,j) = P(l,m,ip)/loc_sigma;
+	      j++;
 	    }else{
 	      /* m times phi location of data i */
 	      tmp2 = (COMP_PRECISION)m* (COMP_PRECISION)(*(cloc+ip*2)); /* m * phi */
-	      LOC_AIJ(i,j) = ((SQRT_TWO * P(l,m,ip) * cos(tmp2))/loc_sigma);j++;
-	      LOC_AIJ(i,j) = ((SQRT_TWO * P(l,m,ip) * sin(tmp2))/loc_sigma);j++;
+	      LOC_AIJ(i,j) = ((SQRT_TWO * P(l,m,ip) * cos(tmp2))/loc_sigma);
+	      j++;
+	      LOC_AIJ(i,j) = ((SQRT_TWO * P(l,m,ip) * sin(tmp2))/loc_sigma);
+	      j++;
 	    }
 	  }
 	}
@@ -1550,7 +1596,8 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
     } /* k loop for vectors */
   }   /* end point loop */
 
-  if(verbose)fprintf(stderr,"%s: A matrix done.\n",program);
+  if(verbose)
+    fprintf(stderr,"%s: A matrix done.\n",program);
 
   free(p);
   if(vectors)
@@ -1559,9 +1606,9 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
   for(i=nrp2;i < asize[0];i++){
     j=0;
     /*
-       vector fields have no l = 0 parameters; starting at l = 0
-       wrote past the end of each damping row and damped the wrong
-       parameters
+      vector fields have no l = 0 parameters; starting at l = 0
+      wrote past the end of each damping row and damped the wrong
+      parameters
     */
     for(l=(vectors)?(1):(0);l <= lmax;l++){
       switch(damping_mode){
@@ -1577,16 +1624,22 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
       }
       for(m=0;m <= l;m++){
 	if(m == 0){
-	  LOC_AIJ(i,j)   = ((i-nrp2) == j)?(scale):(0.0);j++;
+	  LOC_AIJ(i,j)   = ((i-nrp2) == j)?(scale):(0.0);
+	  j++;
 	  if(vectors){
-	    LOC_AIJ(i,j) = ((i-nrp2) == j)?(scale):(0.0);j++;
+	    LOC_AIJ(i,j) = ((i-nrp2) == j)?(scale):(0.0);
+	    j++;
 	  }
 	}else{
-	  LOC_AIJ(i,j)   = ((i-nrp2) == j)?(scale):(0.0);j++;
-	  LOC_AIJ(i,j)   = ((i-nrp2) == j)?(scale):(0.0);j++;
+	  LOC_AIJ(i,j)   = ((i-nrp2) == j)?(scale):(0.0);
+	  j++;
+	  LOC_AIJ(i,j)   = ((i-nrp2) == j)?(scale):(0.0);
+	  j++;
 	  if(vectors){
-	    LOC_AIJ(i,j) = ((i-nrp2) == j)?(scale):(0.0);j++;
-	    LOC_AIJ(i,j) = ((i-nrp2) == j)?(scale):(0.0);j++;
+	    LOC_AIJ(i,j) = ((i-nrp2) == j)?(scale):(0.0);
+	    j++;
+	    LOC_AIJ(i,j) = ((i-nrp2) == j)?(scale):(0.0);
+	    j++;
 	  }
 	}
       }
@@ -1603,7 +1656,10 @@ void make_a(int lmax, int lmsize, int nrp, COMP_PRECISION **a, DATA_PRECISION *c
 int aij(int i, int j, int m, int n, int fortran_style)
 {
 #ifdef DEBUG
-  if((i >= m)||(j>=n)){fprintf(stderr,"aij: out of bounds i: %i m: %i j: %i n: %i\n",i,m,j,n);exit(-1);}
+  if((i >= m)||(j>=n)){
+    fprintf(stderr,"aij: out of bounds i: %i m: %i j: %i n: %i\n",i,m,j,n);
+    exit(-1);
+  }
 #endif
   if(fortran_style){
     return j * m + i;
@@ -1624,9 +1680,11 @@ COMP_PRECISION interpolate(COMP_PRECISION *x,DATA_PRECISION *y,COMP_PRECISION x0
   while(k<n && x[k]<=x0)
     k++;
   if(k==n){
-    k--;j=k-1;
+    k--;
+    j=k-1;
   }else if(k==0){
-    j=0;k=1;
+    j=0;
+    k=1;
   }else{
     j=k-1;
   }
@@ -1648,7 +1706,8 @@ DATA_PRECISION dist_rad(DATA_PRECISION *cloc, int i, int j)
 {
   COMP_PRECISION tmp1,tmp2,tmp3;
   int os1,os2;
-  os1 = i * 2;os2 =j * 2;
+  os1 = i * 2;
+  os2 =j * 2;
   tmp1  = (cloc[os2+1]-cloc[os1+1])/2.0;
   tmp1  = sin(tmp1);
   tmp1  = tmp1 * tmp1;
@@ -1920,9 +1979,9 @@ void solver_ab_lls(COMP_PRECISION *a, int m, int n, COMP_PRECISION *b,char *prog
   cos(theta), for n equiangular nodes
 
   with_poles = TRUE:  Clenshaw-Curtis rule, theta_k = k pi/(n-1),
-                      k = 0...n-1, poles included
+  k = 0...n-1, poles included
   with_poles = FALSE: Fejer's first rule, theta_k = (k+1/2) pi/n,
-                      k = 0...n-1, as for pixel registration
+  k = 0...n-1, as for pixel registration
 
   for both rules, the weights are symmetric, the order of the nodes
   (north to south or south to north) does not matter
@@ -2016,17 +2075,17 @@ void ring_fourier_sums(DATA_PRECISION *f, int nlat, int nring, int nphi,
   nphi equally spaced longitudes each
 
   f:      data, f[j*nlat+i] for ring i and longitude j; for vectors,
-          u_phi as above and u_theta at f[nlat*nlon + j*nlat+i]
+  u_phi as above and u_theta at f[nlat*nlon + j*nlat+i]
   ynode:  cos(theta) of the rings
   wring:  ring weights such that sum_i wring[i] g(ynode[i])
-          approximates int_{-1}^{1} g(x) dx
+  approximates int_{-1}^{1} g(x) dx
   x:      longitudes (radians) of the first nphi columns
   normfac: 2 pi / nphi
 
   output, indexed by POSLM(l,m):
   scalar:  a, b (at, bt unused)
   vectors: poloidal a, b and toroidal at, bt, in the Dahlen and
-           Tromp convention as in the previous version of shana
+  Tromp convention as in the previous version of shana
 
   Legendre functions are computed one ring at a time, memory use
   is O(lmax^2), not O(lmax^2 nring)

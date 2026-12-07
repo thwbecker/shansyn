@@ -5,16 +5,18 @@
 # with xyz2gsh (least squares, no damping) and xyz2gsh_quad
 # (quadrature); the two are also compared with each other, and
 # xyz2gsh_quad is checked for a field with power above lmax, for which
-# it should return the exact (truncated) coefficients
+# it should return the exact (truncated) coefficients; the output of
+# gsh2xyz_fast is compared with that of gsh2xyz
 #
 # usage: run_bwgsh_tests.sh [binary directory]
 #
-# the bwgsh binaries are built with "cd bwgsh; make" and written to bin/
+# the bwgsh binaries are built with "cd bwgsh; make" and written to
+# bin/$ARCH/, as for the main Makefile
 #
-bdir=${1-bin}
+bdir=${1-bin/$(uname -m | awk '{print(tolower($1))}')}
 tol=1e-10
-if [ ! -x $bdir/gsh2xyz ] || [ ! -x $bdir/xyz2gsh ] || [ ! -x $bdir/xyz2gsh_quad ]; then
-    echo "$0: need gsh2xyz, xyz2gsh, and xyz2gsh_quad in $bdir"
+if [ ! -x $bdir/gsh2xyz ] || [ ! -x $bdir/xyz2gsh ] || [ ! -x $bdir/xyz2gsh_quad ] || [ ! -x $bdir/gsh2xyz_fast ]; then
+    echo "$0: need gsh2xyz, gsh2xyz_fast, xyz2gsh, and xyz2gsh_quad in $bdir"
     exit 1
 fi
 bdir=$(cd $bdir; pwd)
@@ -64,7 +66,14 @@ for alpha in 0 2 4; do
     printf "m.gsh\n3\n1\n-1\n" | $bdir/gsh2xyz > /dev/null 2>&1
     printf "8\n$alpha\nm.gsh.xyz\nout_q.gsh\n" | $bdir/xyz2gsh_quad > /dev/null 2>&1
     check "xyz2gsh_quad, term $alpha, power to 16, lmax 8" $(relerr m.gsh out_q.gsh)
-    rm -f m.gsh m.gsh.xyz out_q.gsh
+    # gsh2xyz_fast: same coordinates, values relative to the maximum
+    mv m.gsh.xyz slow.xyz
+    printf "m.gsh\n3\n1\n-1\n" | $bdir/gsh2xyz_fast > /dev/null 2>&1
+    err=$(paste slow.xyz m.gsh.xyz | awk '{n=NF/2;if($1!=$(n+1)||$2!=$(n+2))bad=1;
+	for(i=3;i<=n;i++){d=$i-$(i+n);if(d<0)d=-d;v=$i<0?-$i:$i;if(d>md)md=d;if(v>mx)mx=v}}
+	END{if(bad||NR==0)print "nan";else printf("%.2e",md/mx)}')
+    check "gsh2xyz_fast vs gsh2xyz, term $alpha, lmax 16" $err
+    rm -f m.gsh m.gsh.xyz out_q.gsh slow.xyz
 done
 cd - > /dev/null
 rm -rf $tmp

@@ -167,7 +167,7 @@ int main(int argc, char **argv)
 	    calc_correlation_model(out_model,-((lmax >=  20)?(20):(lmax)),  0,cmode,FALSE,layers),
 	    calc_correlation_model(out_model,-lmax,                         0,cmode,TRUE,layers));
     for(l=1;l<=lmax;l++)	/*  8    9    10   11
-				   r(1) r(2) r(3) r(4) 
+				    r(1) r(2) r(3) r(4)
 				*/
       fprintf(stdout,"%12.5e ",calc_correlation_model(out_model,l,0,cmode,FALSE,layers));
     fprintf(stdout,"\n");

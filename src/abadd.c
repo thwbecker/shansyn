@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: abadd.c,v 1.5 2009/04/16 00:55:29 becker Exp $ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -31,7 +30,9 @@ int main(int argc, char *argv[] )
   for(l=0;l<=lmax;l++)
     for(m=0;m<=l;m++)
       if((fscanf(stdin,"%lf %lf",(a+POSLM(l, m)),(b+POSLM(l, m))))!=2){
-	fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);exit(-1);}
+	fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);
+	exit(-1);
+      }
   
   n=1;
   while(fscanf(stdin,"%i",&lmax2) == 1){
@@ -42,7 +43,9 @@ int main(int argc, char *argv[] )
     for(l=0;l<=lmax;l++)
       for(m=0;m<=l;m++){
 	if((fscanf(stdin,"%lf %lf",&atmp,&btmp))!=2){
-	  fprintf(stderr,"%s: read error, l=%i m=%i AB file %i\n",argv[0],l,m,n+1);exit(-1);}
+	  fprintf(stderr,"%s: read error, l=%i m=%i AB file %i\n",argv[0],l,m,n+1);
+	  exit(-1);
+	}
 	else{
 	  *(a+POSLM(l, m)) += atmp;
 	  *(b+POSLM(l, m)) += btmp;

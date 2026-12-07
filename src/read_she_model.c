@@ -2,7 +2,6 @@
 
    part of the shansyn spherical harmonics package, see COPYRIGHT for license 
 
-   $Id: read_she_model.c,v 1.10 2009/04/16 00:55:29 becker Exp becker $ 
 
 */
 #include "shansyn.h"
@@ -21,9 +20,9 @@
   
   fname: filename
   lmax: 
-         if the input value lmax is set to <=0, no change in l_max
-         if > 0, the model resolution will be changed to l_max,
-         adding zeroes if necessary
+  if the input value lmax is set to <=0, no change in l_max
+  if > 0, the model resolution will be changed to l_max,
+  adding zeroes if necessary
 
   nexp:  number of expansions given in a column (1,2,3..; normally 1)
 
@@ -73,7 +72,7 @@ void read_she_model(char *fname, /* filename */
   for(i=0;i < nexp;i++)
     if(!(model[i].d = (COMP_PRECISION *)
 	 malloc(sizeof(COMP_PRECISION)*model[i].n)))
-    MEMERROR;
+      MEMERROR;
   for(j=0;j < model[0].n;j++){
     /* 
        j -- depth / layer loop
@@ -81,7 +80,8 @@ void read_she_model(char *fname, /* filename */
     if(model[0].radial_type == DISCRETE){// for discrete model, need to read in depth 
       if(fscanf(in,DATA_FSCAN_FORMAT,&model[0].d[j])!=1){
 	fprintf(stderr,"read_she_model: read error model file %s, layer %i, could not read d, nl=%i, lmax=%i\n",
-		fname,j,model[0].n,model[0].lmax);exit(-1);}
+		fname,j,model[0].n,model[0].lmax);exit(-1);
+      }
       if(model[0].d[j] < 0){
 	fprintf(stderr,"read_she_model: depth argument has to be positive, %g\n",
 		model[0].d[j]);
@@ -120,7 +120,8 @@ void read_she_model(char *fname, /* filename */
     //fprintf(stderr,"%i/%i at %g, exp  %i, expect gsh %i\n",j+1,model[0].n,model[0].d[j],nexp,expect_gsh);
     if(fscanf(in,"%i",&model[0].lmax) != 1){
       fprintf(stderr,"read_she_model: read error file %s, layer %i could not read lmax\n",
-	      fname,j);exit(-1);}
+	      fname,j);exit(-1);
+    }
     for(i=1;i < nexp;i++){
       model[i].lmax = model[0].lmax;
     }
@@ -130,7 +131,8 @@ void read_she_model(char *fname, /* filename */
     if(expect_gsh){
       if(fscanf(in,"%i",&model[0].is_gsh) != 1){
 	fprintf(stderr,"read_she_model: read error file %s, layer %i could not read GSH type\n",
-		fname,j);exit(-1);}
+		fname,j);exit(-1);
+      }
       if((model[0].is_gsh != 0)&&(model[0].is_gsh != 2)&&(model[0].is_gsh != 4)){
 	fprintf(stderr,"read_she_model: GSH type on input has to be 0, 2, or 4, but is %i\n",model[0].is_gsh);
 	exit(-1);
@@ -206,7 +208,8 @@ void read_she_model(char *fname, /* filename */
 	model[i].b[j]=(COMP_PRECISION *)
 	  realloc(model[i].b[j],
 		  sizeof(COMP_PRECISION)*model[i].lms*model[i].n);
-	if(!model[i].a[j] || !model[i].b[j])MEMERROR;
+	if(!model[i].a[j] || !model[i].b[j])
+	  MEMERROR;
 	/* fill in with zeroes */
 	if(lmax > model[i].lmax){
 	  if(!model[i].is_gsh){
@@ -233,7 +236,7 @@ void read_she_model(char *fname, /* filename */
       }
       case CHEBYSHEV:{
 	fprintf(stderr,"read_she_model: Chebyshev model %s, order %i, L= %i, dmin/max: %g %g GSH: %i vector: %i\n",
-	      fname,model[i].n,model[i].lmax,model[i].dmin,model[i].dmax,model[i].is_gsh,model[i].vector_field);
+		fname,model[i].n,model[i].lmax,model[i].dmin,model[i].dmax,model[i].is_gsh,model[i].vector_field);
 	break;
       }
       case SPLINES:{
@@ -254,7 +257,7 @@ void read_she_model(char *fname, /* filename */
    coefficients
 
    for this, lmax, is_gsh, n have to be defined
- */
+*/
 void allocate_model_coefficients(struct mod *model)
 {
   int j;
@@ -290,7 +293,8 @@ void allocate_model_coefficients(struct mod *model)
       malloc(sizeof(COMP_PRECISION *)*model->n);
     model->b = (COMP_PRECISION **)
       malloc(sizeof(COMP_PRECISION *)*model->n);
-    if(!model->a || !model->b)MEMERROR;
+    if(!model->a || !model->b)
+      MEMERROR;
     
     /* empty */
     model->amp = (COMP_PRECISION **)malloc(sizeof(COMP_PRECISION *));
@@ -308,19 +312,22 @@ void allocate_model_coefficients(struct mod *model)
 	malloc(sizeof(COMP_PRECISION)*model->lms*model->n);
       model->bmp[j]=(COMP_PRECISION *)
 	malloc(sizeof(COMP_PRECISION)*model->lms*model->n);
-      if(!model->amp[j] || !model->bmp[j])MEMERROR;
+      if(!model->amp[j] || !model->bmp[j])
+	MEMERROR;
       
       model->amt[j]=(COMP_PRECISION *)
 	malloc(sizeof(COMP_PRECISION)*model->lms*model->n);
       model->bmt[j]=(COMP_PRECISION *)
 	malloc(sizeof(COMP_PRECISION)*model->lms*model->n);
-      if(!model->amt[j] || !model->bmt[j])MEMERROR;
+      if(!model->amt[j] || !model->bmt[j])
+	MEMERROR;
     }else{
       model->a[j]=(COMP_PRECISION *)
 	malloc(sizeof(COMP_PRECISION)*model->lms*model->n);
       model->b[j]=(COMP_PRECISION *)
 	malloc(sizeof(COMP_PRECISION)*model->lms*model->n);
-      if(!model->a[j] || !model->b[j])MEMERROR;
+      if(!model->a[j] || !model->b[j])
+	MEMERROR;
     }
   }
 }

@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: ab2centroid.c,v 1.3 2005/04/05 19:06:14 becker Exp becker $ */
 #include "shansyn.h"
 
 
@@ -31,7 +30,8 @@ int main(int argc, char **argv)
 		 (b+POSLM(l, m))))!=2){
 	fprintf(stderr,
 		"%s: read error, l=%i m=%i\n\n",
-		argv[0],l,m);exit(-1);}
+		argv[0],l,m);exit(-1);
+      }
   // area 
   area=2.0*a[POSLM(0,0)]*sqrt(PI);
   // center of mass

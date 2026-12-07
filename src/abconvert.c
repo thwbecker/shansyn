@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: abconvert.c,v 1.32 2009/04/16 00:55:29 becker Exp becker $ */
 /* 
    program does tapering and format conversion for
    spherical harmonic coefficients 
@@ -35,7 +34,8 @@ int main(int argc, char *argv[] )
   FILE *in=NULL;
   /* help page?> */
   if(argc > 1 && strcmp(argv[1],"-h")==0 ){
-    phelp(argv[0]);exit(-1);
+    phelp(argv[0]);
+    exit(-1);
   }
   /* 
      default values 
@@ -86,7 +86,8 @@ int main(int argc, char *argv[] )
     sscanf(argv[7],"%i",&md);		/* debugging m level */
   }
   if(argc>8){
-    phelp(argv[0]);exit(-1);
+    phelp(argv[0]);
+    exit(-1);
   }
   /* 
 
@@ -170,7 +171,8 @@ int main(int argc, char *argv[] )
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
 	fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",
 		argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);
+	phelp(argv[0]);
+	exit(-1);
       }
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){
@@ -180,18 +182,21 @@ int main(int argc, char *argv[] )
 	    if(m==0){		/* only read A */
 	      if((fscanf(stdin,DATA_FSCAN_FORMAT,(a+os1)))!=1){
 		fprintf(stderr,"%s: read error, l=%i m=%i\n\n",
-			argv[0],l,m);exit(-1);}
+			argv[0],l,m);exit(-1);
+	      }
 	      b[os1] = 0.0;
 	    }else{
 	      if((fscanf(stdin,TWO_DATA_FSCAN_FORMAT,(a+os1),(b+os1)))!=2){
 		fprintf(stderr,"%s: read error, l=%i m=%i\n\n",
-			argv[0],l,m);exit(-1);}
+			argv[0],l,m);exit(-1);
+	      }
 	    }
 	  }else{
 	    /* regular input */
 	    if((fscanf(stdin,TWO_DATA_FSCAN_FORMAT,(a+os1),(b+os1)))!=2){
 	      fprintf(stderr,"%s: read error, l=%i m=%i\n\n",
-		      argv[0],l,m);exit(-1);}
+		      argv[0],l,m);exit(-1);
+	    }
 	  }
 	}
       break;
@@ -212,7 +217,9 @@ int main(int argc, char *argv[] )
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
 	fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",
 		argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	phelp(argv[0]);
+	exit(-1);
+      }
       if(layers!=1)
 	if(verbose)
 	  fprintf(stderr,"%s: data file has %i layers, reading only layer 1\n",
@@ -227,7 +234,8 @@ int main(int argc, char *argv[] )
 	  if((fscanf(stdin,TWO_TWO_DATA_FSCAN_FORMAT,
 		     (a+os1),(b+os1)))!=2){
 	    fprintf(stderr,"%s: read error, l=%i m=%i\n\n",
-		    argv[0],l,m);exit(-1);}
+		    argv[0],l,m);exit(-1);
+	  }
 	  *(a+os1) *= (GEODETIC_FACTOR(l,m));
 	  *(b+os1) *= (GEODETIC_FACTOR(l,m));
 	}
@@ -246,13 +254,18 @@ int main(int argc, char *argv[] )
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (b=(COMP_PRECISION *)
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	if(verbose)
+	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	phelp(argv[0]);
+	exit(-1);
+      }
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){
 	  os1 = POSLM(l, m);
 	  if((fscanf(stdin,TWO_DATA_FSCAN_FORMAT,(a+os1),(b+os1)))!=2){
-	    fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);exit(-1);}
+	    fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);
+	    exit(-1);
+	  }
 	  *(a+os1) *= (GEODETIC_FACTOR(l,m));
 	  *(b+os1) *= (GEODETIC_FACTOR(l,m));
 	}
@@ -271,13 +284,18 @@ int main(int argc, char *argv[] )
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (b=(COMP_PRECISION *)
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	if(verbose)
+	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	phelp(argv[0]);
+	exit(-1);
+      }
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){
 	  os1 = POSLM(l, m);
 	  if((fscanf(stdin,TWO_DATA_FSCAN_FORMAT,(a+os1),(b+os1)))!=2){
-	    fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);exit(-1);}
+	    fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);
+	    exit(-1);
+	  }
 	  *(a+os1) *= (RICK_SCALAR_FACTOR(l,m));
 	  *(b+os1) *= (RICK_SCALAR_FACTOR(l,m));
 	}
@@ -296,13 +314,18 @@ int main(int argc, char *argv[] )
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (b=(COMP_PRECISION *)
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	if(verbose)
+	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	phelp(argv[0]);
+	exit(-1);
+      }
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){
 	  os1 = POSLM(l, m);
 	  if((fscanf(stdin,TWO_DATA_FSCAN_FORMAT,(a+os1),(b+os1)))!=2){
-	    fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);exit(-1);}
+	    fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);
+	    exit(-1);
+	  }
 	  *(a+os1) *=  SQRT_TWO; 
 	  *(b+os1) *= -SQRT_TWO;
 	}
@@ -323,12 +346,17 @@ int main(int argc, char *argv[] )
       lmsize= (int)((((float)lmax)+1.0)*(((float)lmax)+2)/2.0);
       if((amt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (bmt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	if(verbose)
+	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	phelp(argv[0]);
+	exit(-1);
+      }
       if((amp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (bmp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
 	fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	phelp(argv[0]);
+	exit(-1);
+      }
       /* input */
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){ 
@@ -355,18 +383,24 @@ int main(int argc, char *argv[] )
       if((amt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (bmt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
 	fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	phelp(argv[0]);
+	exit(-1);
+      }
       if((amp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (bmp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
 	fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	phelp(argv[0]);
+	exit(-1);
+      }
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){	  
 	  os1 = POSLM(l, m);
 	  if((fscanf(stdin,FOUR_DATA_FSCAN_FORMAT,
 		     (amp+os1),(bmp+os1),(amt+os1),
 		     (bmt+os1)))!=4){
-	    fprintf(stderr,"%s: read error, A l=%i m=%i\n\n",argv[0],l,m);exit(-1);}
+	    fprintf(stderr,"%s: read error, A l=%i m=%i\n\n",argv[0],l,m);
+	    exit(-1);
+	  }
 	  *(amp+os1) *= GEODETIC_FACTOR(l, m);
 	  *(bmp+os1) *= GEODETIC_FACTOR(l, m);
 	  *(amt+os1) *= GEODETIC_FACTOR(l, m);
@@ -387,21 +421,31 @@ int main(int argc, char *argv[] )
       lmsize= (int)((((float)lmax)+1.0)*(((float)lmax)+2)/2.0);
       if((amt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (bmt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	if(verbose)
+	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	phelp(argv[0]);
+	exit(-1);
+      }
       if((amp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (bmp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	if(verbose)
+	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	phelp(argv[0]);
+	exit(-1);
+      }
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){
 	  os1 = POSLM(l, m);
 	  if(fscanf(stdin,TWO_DATA_FSCAN_FORMAT,(amp+os1),(amt+os1))!=2){
-	    if(verbose)fprintf(stderr,"%s: read error, A l=%i m=%i\n\n",
-			       argv[0],l,m);exit(-1);}
+	    if(verbose)
+	      fprintf(stderr,"%s: read error, A l=%i m=%i\n\n",
+		      argv[0],l,m);exit(-1);
+	  }
 	  if(fscanf(stdin,TWO_DATA_FSCAN_FORMAT,(bmp+os1),(bmt+os1))!=2){
-	    if(verbose)fprintf(stderr,"%s: read error, B l=%i m=%i\n\n",
-			       argv[0],l,m);exit(-1);}
+	    if(verbose)
+	      fprintf(stderr,"%s: read error, B l=%i m=%i\n\n",
+		      argv[0],l,m);exit(-1);
+	  }
 	  *(amp+os1) *= RICK_FACTOR(l, m);
 	  *(bmp+os1) *= RICK_FACTOR(l, m);
 	  *(amt+os1) *= RICK_FACTOR(l, m);
@@ -422,8 +466,11 @@ int main(int argc, char *argv[] )
       lmsize= (int)((((float)lmax)+1.0)*(((float)lmax)+2)/2.0);
       if((a=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (b=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	if(verbose)
+	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	phelp(argv[0]);
+	exit(-1);
+      }
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){
 	  os1 = POSLM(l, m);
@@ -451,14 +498,18 @@ int main(int argc, char *argv[] )
       lmsize= (int)((((float)lmax)+1.0)*(((float)lmax)+2)/2.0);
       if((a=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	 (b=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);}
+	if(verbose)
+	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	phelp(argv[0]);
+	exit(-1);
+      }
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){
 	  os1 = POSLM(l, m);
 	  if((fscanf(stdin,TWO_TWO_DATA_FSCAN_FORMAT,
 		     (a+os1),(b+os1)))!=2){
-	    if(verbose)fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);
+	    if(verbose)
+	      fprintf(stderr,"%s: read error, l=%i m=%i\n\n",argv[0],l,m);
 	    exit(-1);
 	  }
 	}
@@ -496,8 +547,8 @@ int main(int argc, char *argv[] )
 
       */
       rc=fscanf(stdin,"%i",&ialpha); /* read type flag
-				     0: scalar, 2: twophi, 4: four phi
-				  */
+					0: scalar, 2: twophi, 4: four phi
+				     */
       fprintf(stderr,"%s: reading lmax = %i GSH, BW normalization, %i type ... ",
 	      argv[0],lmax,ialpha);
       /* make room in poloidal/toroidal storage */
@@ -518,20 +569,30 @@ int main(int argc, char *argv[] )
 	/* scalar */
 	if((a=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	   (b=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	  if(verbose)fprintf(stderr,"\n%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	  phelp(argv[0]);exit(-1);}
+	  if(verbose)
+	    fprintf(stderr,"\n%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	  phelp(argv[0]);
+	  exit(-1);
+	}
 	amt = bmt = amp = bmp = NULL;
       }else{
 	/* real and imag parts */
 	if((amp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	   (bmp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	  if(verbose)fprintf(stderr,"\n%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	  phelp(argv[0]);exit(-1);}
+	  if(verbose)
+	    fprintf(stderr,"\n%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	  phelp(argv[0]);
+	  exit(-1);
+	}
 	if((amt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	   (bmt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	  if(verbose)fprintf(stderr,"\n%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	  phelp(argv[0]);exit(-1);}
-	a = NULL; b = NULL;
+	  if(verbose)
+	    fprintf(stderr,"\n%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	  phelp(argv[0]);
+	  exit(-1);
+	}
+	a = NULL;
+	b = NULL;
       }
       /* we don't need to zero out the first coefficients, as those are 
 	 set to zero by calloc */
@@ -552,7 +613,8 @@ int main(int argc, char *argv[] )
     default:{
       fprintf(stderr,"%s: input format %i is undefined\n",
 	      argv[0],in_format);
-      phelp(argv[0]);exit(-1);
+      phelp(argv[0]);
+      exit(-1);
       break;
     }
     }
@@ -617,15 +679,17 @@ int main(int argc, char *argv[] )
 	}
       }
       if(i != lmax){
-	if(verbose)fprintf(stderr,"%s: second lmax=%i not equal to first file lmax=%i\n\n",argv[0],i,lmax);
+	if(verbose)
+	  fprintf(stderr,"%s: second lmax=%i not equal to first file lmax=%i\n\n",argv[0],i,lmax);
 	exit(-1);
       }
       if((in_format == GSH_INPUT)||(in_format == INTERPOLATE_GSH)){ 
 	/* gsh format */
 	rc = fscanf(stdin,"%i",&j);
 	if(j != ialpha){
-	  if(verbose)fprintf(stderr,"%s: gsh second ialpha=%i (0/2/4 types) not equal to first file ialphs=%i\n\n",
-			     argv[0],j,ialpha);
+	  if(verbose)
+	    fprintf(stderr,"%s: gsh second ialpha=%i (0/2/4 types) not equal to first file ialphs=%i\n\n",
+		    argv[0],j,ialpha);
 	  exit(-1);
 	}
       }
@@ -638,8 +702,11 @@ int main(int argc, char *argv[] )
 	   expansion read */
 	if((c=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	   (d=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	  if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	  phelp(argv[0]);exit(-1);}
+	  if(verbose)
+	    fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	  phelp(argv[0]);
+	  exit(-1);
+	}
 	cmt = dmt = cmp = dmp = NULL;
 	switch(in_format){
 	case INTERPOLATE:
@@ -649,7 +716,8 @@ int main(int argc, char *argv[] )
 	    for(m=0;m<=l;m++){
 	      os1 = POSLM(l, m);
 	      if((fscanf(stdin,TWO_DATA_FSCAN_FORMAT,(c+os1),(d+os1)))!=2){
-		if(verbose)fprintf(stderr,"%s: second file read error, l=%i m=%i\n\n",argv[0],l,m);
+		if(verbose)
+		  fprintf(stderr,"%s: second file read error, l=%i m=%i\n\n",argv[0],l,m);
 		exit(-1);
 	      }
 	    }
@@ -685,12 +753,17 @@ int main(int argc, char *argv[] )
 	*/
 	if((cmt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	   (dmt=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
-	  if(verbose)fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	  phelp(argv[0]);exit(-1);}
+	  if(verbose)
+	    fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+	  phelp(argv[0]);
+	  exit(-1);
+	}
 	if((cmp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
 	   (dmp=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
 	  fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); 
-	  phelp(argv[0]);exit(-1);}
+	  phelp(argv[0]);
+	  exit(-1);
+	}
 	c = d = NULL;
 	switch(in_format){
 	case INTERPOLATE_ABAB:
@@ -786,10 +859,13 @@ int main(int argc, char *argv[] )
 	  calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){
 	fprintf(stderr,"%s: memerror, lmax=%i lmsize=%i\n",
 		argv[0],lmax,lmsize); 
-	phelp(argv[0]);exit(-1);
+	phelp(argv[0]);
+	exit(-1);
       }
       if(fscanf(in,"%i",&l)!=1){ /* lmax */
-	fprintf(stderr,"%s: read error SH weights file\n",argv[0]);exit(-1);}
+	fprintf(stderr,"%s: read error SH weights file\n",argv[0]);
+	exit(-1);
+      }
       if(l < lmax){
 	fprintf(stderr,"%s: need lmax %i but weights SH file is only lmax %i\n",
 		argv[0],lmax,l);
@@ -802,7 +878,8 @@ int main(int argc, char *argv[] )
 	  if((fscanf(in,TWO_DATA_FSCAN_FORMAT,
 		     (af+os1),(bf+os1)))!=2){
 	    fprintf(stderr,"%s: read error SH weights, l=%i m=%i\n\n",
-		    argv[0],l,m);exit(-1);}
+		    argv[0],l,m);exit(-1);
+	  }
 	}
       fclose(in);
       if(verbose)
@@ -912,7 +989,7 @@ int main(int argc, char *argv[] )
 	break;
       }
       case VORTICITY:{
-       fprintf(stderr,"%s: compute |vorticity|, switching to tor out\n",argv[0]);
+	fprintf(stderr,"%s: compute |vorticity|, switching to tor out\n",argv[0]);
 	if(!vector_field){
 	  fprintf(stderr,"%s: ERROR: need vector field input\n",argv[0]);
 	  exit(-1);
@@ -1083,9 +1160,11 @@ int main(int argc, char *argv[] )
 	    os1 = POSLM(l, m);
 	    taperf(tfac,l,lmax,lc,tapering,m,filter,af,bf,
 		   amplitudefactor);
-	    *(a+os1) *= tfac[0]; *(b+os1) *= tfac[1];
+	    *(a+os1) *= tfac[0];
+	    *(b+os1) *= tfac[1];
 	    if((!interpolate_mode) && use_second){	/* also scale second expansion */
-	      *(c+os1) *= tfac[0]; *(d+os1) *= tfac[1];
+	      *(c+os1) *= tfac[0];
+	      *(d+os1) *= tfac[1];
 	    }
 	  }
 	break;
@@ -1147,19 +1226,22 @@ int main(int argc, char *argv[] )
 	case PASS_POL_TAPER:
 	  if(vector_field == 2){
 	    fprintf(stderr,"%s: pass pol doesn't make sense for GSH\n",
-		    argv[0]);exit(-1);}
+		    argv[0]);exit(-1);
+	  }
 	  /* 
 	     remove all toroidal components
 	  */
 	  for(l=0;l<=lmax;l++)	/* all l>= 2 terms are zero */
 	    for(m=0;m <= l;m++){
-	      os1 = POSLM(l, m);*(amt+os1) = 0.0;
+	      os1 = POSLM(l, m);
+	      *(amt+os1) = 0.0;
 	      *(bmt+os1) = 0.0;
 	    }
 	  if((!interpolate_mode) && (use_second)){
 	    for(l=0;l<=lmax;l++)	/* l>=2 terms, reset zero */
 	      for(m=0;m<=l;m++){
-		os1 = POSLM(l, m);*(cmt+os1) = 0.0;
+		os1 = POSLM(l, m);
+		*(cmt+os1) = 0.0;
 		*(dmt+os1) = 0.0;
 	      }
 	  }
@@ -1167,19 +1249,22 @@ int main(int argc, char *argv[] )
 	case PASS_TOR_TAPER:
 	  if(vector_field == 2){
 	    fprintf(stderr,"%s: pass tor doesn't make sense for GSH\n",
-		    argv[0]);exit(-1);}
+		    argv[0]);exit(-1);
+	  }
 	  /* 
 	     remove all poloidal components
 	  */
 	  for(l=0;l<=lmax;l++)	/* all l>= 2 terms are zero */
 	    for(m=0;m <= l;m++){
-	      os1 = POSLM(l, m);*(amp+os1) = 0.0;
+	      os1 = POSLM(l, m);
+	      *(amp+os1) = 0.0;
 	      *(bmp+os1) = 0.0;
 	    }
 	  if((!interpolate_mode) && (use_second)){
 	    for(l=0;l<=lmax;l++)	/* l>=2 terms, reset zero */
 	      for(m=0;m<=l;m++){
-		os1 = POSLM(l, m);*(cmp+os1) = 0.0;
+		os1 = POSLM(l, m);
+		*(cmp+os1) = 0.0;
 		*(dmp+os1) = 0.0;
 	      }
 	  }
@@ -1249,9 +1334,11 @@ int main(int argc, char *argv[] )
 	lmax=llmax;
       }else if(llmax<0){
 	fprintf(stderr,"%s: new lmax is negative (%i), that's nonsense\n",argv[0],lmax);
-	phelp(argv[0]);exit(-1);
+	phelp(argv[0]);
+	exit(-1);
       }else if(lmax!=llmax){
-	if(verbose)fprintf(stderr,"%s: limiting output from %i to lmax=%i\n",argv[0],lmax,llmax);    
+	if(verbose)
+	  fprintf(stderr,"%s: limiting output from %i to lmax=%i\n",argv[0],lmax,llmax);
 	lmax=llmax;
       }
     } /* end lmax != 99999 */
@@ -1307,7 +1394,8 @@ int main(int argc, char *argv[] )
       break;
     }
     case ABGEOD_OUT:{
-      if(verbose)fprintf(stderr,"%s: geodetic convention A'B' format output, lmax=%i\n",argv[0],lmax);
+      if(verbose)
+	fprintf(stderr,"%s: geodetic convention A'B' format output, lmax=%i\n",argv[0],lmax);
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){
 	  os1 = POSLM(l, m);
@@ -1557,8 +1645,9 @@ int main(int argc, char *argv[] )
 	fprintf(stderr,"%s: admittance not implemented for vector field\n",argv[0]);
 	exit(-1);
       }
-      if(verbose)fprintf(stderr,"%s: computing admittance power(S1,S2)/power(S2), lmax=%i\n",
-			 argv[0],lmax);
+      if(verbose)
+	fprintf(stderr,"%s: computing admittance power(S1,S2)/power(S2), lmax=%i\n",
+		argv[0],lmax);
       if(out_format == ADMITTANCE_OUT_NN){
 	normalize_power_by_ncoeff = FALSE;
 	if(verbose)
@@ -1583,8 +1672,9 @@ int main(int argc, char *argv[] )
 	 files
       
       */
-      if(verbose)fprintf(stderr,"%s: %s correlation coefficients of each degree, lmax=%i\n",
-			 argv[0],(cmode==1)?("linear"):("rank"),lmax);
+      if(verbose)
+	fprintf(stderr,"%s: %s correlation coefficients of each degree, lmax=%i\n",
+		argv[0],(cmode==1)?("linear"):("rank"),lmax);
       for(l=1;l <= lmax;l++){
 	switch(vector_field){
 	case 0:			/* scalar */
@@ -1613,7 +1703,9 @@ int main(int argc, char *argv[] )
     }
       /* hmmm, why?  */
     case CCL_COUPLING:{
-      if(verbose){fprintf(stderr,"%s: cross l coupling\n",argv[0]);}
+      if(verbose){
+	fprintf(stderr,"%s: cross l coupling\n",argv[0]);
+      }
       switch(vector_field){
       case 0:
 	for(l=1;l<lmax;l++){
@@ -1633,8 +1725,9 @@ int main(int argc, char *argv[] )
     case SPEAR_CORRT_OUT:
     case CORRT_OUT:{ /* calculate total correlation coefficient
 			between two files */
-      if(verbose)fprintf(stderr,"%s: total %s correlation coefficient, summed over all l, lmax=%i\n",
-			 argv[0],(cmode==1)?("linear"):("rank"),lmax);
+      if(verbose)
+	fprintf(stderr,"%s: total %s correlation coefficient, summed over all l, lmax=%i\n",
+		argv[0],(cmode==1)?("linear"):("rank"),lmax);
       switch(vector_field){
       case 0:			/* scalar */
 	tmp = correlation(a,b,c,d,-lmax,0,lmin,cmode);
@@ -1659,8 +1752,9 @@ int main(int argc, char *argv[] )
 			 between two files, limited to degrees higher
 			 than mc*/
       lmin = md;
-      if(verbose)fprintf(stderr,"%s: total %s correlation coefficient, summed from %i to %i\n",
-			 argv[0],(cmode==1)?("linear"):("rank"),lmin,lmax);
+      if(verbose)
+	fprintf(stderr,"%s: total %s correlation coefficient, summed from %i to %i\n",
+		argv[0],(cmode==1)?("linear"):("rank"),lmin,lmax);
       switch(vector_field){
       case 0:
 	fprintf(stdout,"%20.10lf\n",correlation(a,b,c,d,-lmax,0,lmin,cmode));
@@ -1722,7 +1816,8 @@ int main(int argc, char *argv[] )
 		argv[0],out_format);
 	exit(-1);
       }
-      if(verbose)fprintf(stderr,"%s: poltor vector output in ABAB format (Rick's convention), lmax=%i\n",argv[0],lmax);
+      if(verbose)
+	fprintf(stderr,"%s: poltor vector output in ABAB format (Rick's convention), lmax=%i\n",argv[0],lmax);
       fprintf(stdout,"%i\n",lmax);
       for(l=0;l<=lmax;l++)
 	for(m=0;m<=l;m++){

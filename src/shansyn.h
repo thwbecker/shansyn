@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: spherical_harmonics_functions.h,v 1.17 2009/04/16 00:55:53 becker Exp becker $ */
 /*
 
   function declarations for spherical harmonics package
@@ -101,16 +100,16 @@ typedef unsigned short boolean;
 #define ONE_MEGABYTE 1048576.0
 
 #ifndef POSLM
- #define POSLM(l, m) ( (((l) * (1+(l))) / 2) + (m))
+#define POSLM(l, m) ( (((l) * (1+(l))) / 2) + (m))
 #endif
 #ifndef LPOSLM
- #define LPOSLM(l, m, j) (((j)*(lmsize)+POSLM(l,m)))
+#define LPOSLM(l, m, j) (((j)*(lmsize)+POSLM(l,m)))
 #endif
 #ifndef P
- #define P(l, m, j)        (p[LPOSLM(l, m, j)])
+#define P(l, m, j)        (p[LPOSLM(l, m, j)])
 #endif
 #ifndef DPTHETA
- #define DPTHETA(l, m, j)  (dptheta[LPOSLM(l, m, j)])
+#define DPTHETA(l, m, j)  (dptheta[LPOSLM(l, m, j)])
 #endif
 #ifndef DP2THETA
 #define DP2THETA(l, m, j) (dp2theta[LPOSLM(l, m, j)])

@@ -1,6 +1,5 @@
 c part of the shansyn spherical harmonics package, 
 c see COPYRIGHT for license 
-c $Id: numrec_svd.F,v 1.3 2001/03/08 03:04:49 becker Exp becker $ 
 c
 #ifdef SINGLE_PREC
 #define COMP_PREC real*4

@@ -6,7 +6,6 @@
   (simple linear regression), or errors in both sig_x and sig_y
   (iterative least squares)
 
-  $Id: sphex_lin_reg.c,v 1.4 2001/07/26 19:56:07 becker Exp becker $
 
 */
 #include "shansyn.h"
@@ -32,13 +31,14 @@ void sphex_lin_reg(COMP_PRECISION *slope,COMP_PRECISION *sigma_slope,
   // first, create x and y value vectors, sigma will be unity
   //
   lmsize= (int)((((COMP_PRECISION)(lmax-lmin))+1.0)*
-		  (((COMP_PRECISION)(lmax-lmin))+2.0));
+		(((COMP_PRECISION)(lmax-lmin))+2.0));
   x=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*lmsize);
   y=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*lmsize);
   sigx=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*lmsize);
   sigy=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*lmsize);
   if(!x || !y || !sigx|| !sigy){
-    fprintf(stderr,"memerror\n");exit(-1);
+    fprintf(stderr,"memerror\n");
+    exit(-1);
   }
   // assign x and y arrays
   for(n=-1,l=lmin;l <= lmax;l++){
@@ -113,5 +113,8 @@ void sphex_lin_reg(COMP_PRECISION *slope,COMP_PRECISION *sigma_slope,
     exit(-1);
     break;
   }}
-  free(x);free(y);free(sigx);free(sigy);
+  free(x);
+  free(y);
+  free(sigx);
+  free(sigy);
 }

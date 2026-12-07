@@ -1,16 +1,11 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* 
-
-
-
-*/
 #include "shansyn.h"
 #include <zlib.h>
 int read_gz_line(gzFile *,char **);
 
 int main(int argc, char *argv[] )
 {
-  int lmax,l,m,lmax_old;
+  int lmax,l,m,lmax_old,lmax_use;
   int nexp,lmsize,os,i,n,iexp;
   int cmode = 2;		/* 1L linear 2: pearson */
   float *ap=NULL,*bp=NULL,*at=NULL,*bt=NULL;
@@ -20,6 +15,7 @@ int main(int argc, char *argv[] )
   /*  */
   const int lmax_lim = 100, ide = 4, lmax_corr=50;
   /*  */
+  lmax_old = -1;
   if((argc > 1) && (strcmp(argv[1],"-h") == 0))
     argc = 1;			/* print usage */
   if(argc<2){
@@ -86,9 +82,19 @@ int main(int argc, char *argv[] )
     fprintf(stderr,"%s: ide %i but only %i expansions\n",argv[0],ide,nexp);
     exit(-1);
   }
+  /*
+    correlate up to lmax_corr, but not beyond the lmax of the
+    expansions; the previous version read past the coefficient
+    arrays for lmax < lmax_corr
+  */
+  if(lmax < lmax_corr)
+    lmax_use = lmax;
+  else
+    lmax_use = lmax_corr;
   for(iexp=ide;iexp < nexp-ide;iexp++){
-    for(l=1;l<=lmax_corr;l++){
-      n = 0;tpow=ppow=0.;
+    for(l=1;l<=lmax_use;l++){
+      n = 0;
+      tpow=ppow=0.;
       for(m=0;m <= l;m++){
 	for(i=iexp-ide;i<iexp+ide;i++){
 	  os = POSLM(l, m) * nexp + i;
@@ -108,7 +114,12 @@ int main(int argc, char *argv[] )
       fprintf(stdout,"%i\t%i\t%12g\t%12e\t%12e\t%s\n",iexp+1,l,corr,ppow,tpow,argv[iexp+1]);
     }
   }
-  free(x);free(y);free(ap);free(at);free(bp);free(bt);
+  free(x);
+  free(y);
+  free(ap);
+  free(at);
+  free(bp);
+  free(bt);
 }
 
 /* 

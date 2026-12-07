@@ -1,18 +1,16 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: abconvert.h,v 1.16 2009/04/16 00:55:53 becker Exp becker $ */
 /*
   header file for abconvert.c. conversion of
   spherical harmonics expansion
 
-  $Id: abconvert.h,v 1.16 2009/04/16 00:55:53 becker Exp becker $
 
 */
 
 #include "shansyn.h"
 #ifndef BE_VERBOSE
- #define VERBOSE 0
+#define VERBOSE 0
 #else
- #define VERBOSE 1
+#define VERBOSE 1
 #endif
 
 /* conversion factors from physical to geodetic 

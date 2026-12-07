@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: gauleg.c,v 1.6 2001/03/08 03:04:49 becker Exp $ */
 #include <math.h>
 
 /* 
@@ -10,7 +9,6 @@
    C-type x[0...n-1] arrays have to call this 
    function like ...,x-1,...
 
-   $Id: gauleg.c,v 1.6 2001/03/08 03:04:49 becker Exp $
    
 */
 #include "precision.h"
@@ -51,8 +49,8 @@ void gauleg_orig(COMP_PRECISION x1,COMP_PRECISION x2,
       it++;
     } while ((fabs(z-z1) > EPS_GAUL) && (it < MAXIT_GAUL));
     /*
-       derivative at the final node for the weight; the previous
-       version used the one from the last iterate z1
+      derivative at the final node for the weight; the previous
+      version used the one from the last iterate z1
     */
     p1=1.0;
     p2=0.0;

@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: cmodellinreg.c,v 1.9 2009/04/16 00:55:29 becker Exp becker $ */
 #include "shansyn.h"
 
 //

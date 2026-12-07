@@ -17,7 +17,7 @@
    izero: l start 
    
 
- */
+*/
 void select_lms(int is_gsh,int lmax, int *lms, 
 		int *vector_field, int *izero)
 {

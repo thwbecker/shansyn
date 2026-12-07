@@ -148,12 +148,14 @@ void read_gsh_coeff(FILE *in,
       fprintf(stderr,"%s: gsh read error ia: %i l: %i m: %i AR\n","read_gsh_coeff",ialpha,l,m);
       exit(-1);
     }   
-    *iread += 1;ar[os] = tmp * fac;
+    *iread += 1;
+    ar[os] = tmp * fac;
     if(fscanf(in,DATA_FSCAN_FORMAT,&tmp) != 1){
       fprintf(stderr,"%s: gsh read error ia: %i l: %i m: %i AI\n","read_gsh_coeff",ialpha,l,m);
       exit(-1);
     }   
-    *iread += 1;ai[os] = tmp * fac;
+    *iread += 1;
+    ai[os] = tmp * fac;
     if(m != 0){
       /* read B */
       /* m != 0 terms */
@@ -161,12 +163,14 @@ void read_gsh_coeff(FILE *in,
 	fprintf(stderr,"%s: gsh read error ia: %i l: %i m: %i BR\n","read_gsh_coeff",ialpha,l,m);
 	exit(-1);
       }
-      *iread += 1;br[os] = tmp * fac;
+      *iread += 1;
+      br[os] = tmp * fac;
       if(fscanf(in,DATA_FSCAN_FORMAT,&tmp) != 1){
 	fprintf(stderr,"%s: gsh read error ia: %i l: %i m: %i BI\n","read_gsh_coeff",ialpha,l,m);
 	exit(-1);
       }
-      *iread += 1;bi[os] = tmp * fac;
+      *iread += 1;
+      bi[os] = tmp * fac;
       /* 
 	 rescale m !=0 terms to physical, DT convention 
       */

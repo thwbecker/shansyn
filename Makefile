@@ -47,7 +47,6 @@ NETCDF_LIB = -L/usr/lib64/mpich/lib/ -lnetcdf
 
 #  makefile for the shansyn package: spherical harmonic analysis
 # 
-#  $Id: tmp.dat,v 1.1 2009/11/25 21:34:48 twb Exp twb $
 #
 #  for license, see COPYRIGHT
 #

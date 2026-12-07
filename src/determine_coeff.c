@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: determine_coeff.c,v 1.7 2009/04/16 00:55:29 becker Exp becker $ */
 #include "shansyn.h"
 /*
 
@@ -22,7 +21,7 @@
   vr: variance reduction 1-misfit^2/length(y)^2
 
 
- */
+*/
 #define FUNC(x1,x2,x3,x4,x5) ((*func)(x1,x2,x3,x4,x5))
 #define DFUNC(i,j,k) ((*dfunc)(i,j,k))
 
@@ -59,7 +58,8 @@ void determine_coeff(COMP_PRECISION *c,int m,
   ndatam=ndata+m;// for norm
   ndatamm=ndatam+m;// and roughness
   a=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*m*ndatamm);
-  if(!a)MEMERROR;
+  if(!a)
+    MEMERROR;
   // assemble matrix for least squares fit
   *datasize = 0.0;
   for(i=0;i<ndata;i++){
@@ -104,7 +104,7 @@ void determine_coeff(COMP_PRECISION *c,int m,
   this is a driver for numerical recipes SVD routines
   used for least squares
 
- */
+*/
 void svd_solver(COMP_PRECISION *a, 
 		COMP_PRECISION *x,
 		COMP_PRECISION *y,
@@ -129,7 +129,9 @@ void svd_solver(COMP_PRECISION *a,
       w[i]=0.0;
   }
   svbksb(a,w,v,&ndata,&m,&ndata,&m,y,x,work);
-  free(v);free(w);free(work);
+  free(v);
+  free(w);
+  free(work);
 }
 
 void svd_driver(COMP_PRECISION *a,int m,int n,

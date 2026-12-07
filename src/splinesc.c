@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: splinesc.c,v 1.3 2001/03/11 18:20:04 becker Exp becker $ */
 #include "shansyn.h"
 
 /*
@@ -11,12 +10,11 @@
   when first called
 
   x1, x2:     left and right boundaries of integral, don't change
-              once initialized
+  once initialized
   c[0...m-1]: array with weights for splines 0 ... m-1
   m:          number of splines
   x:          location for interpolation
 
-  $Id: splinesc.c,v 1.3 2001/03/11 18:20:04 becker Exp becker $
   
 */
 

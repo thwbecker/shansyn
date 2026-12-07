@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: spline.c,v 1.5 2001/03/08 03:04:49 becker Exp $ */
 #include "shana.h"
 /*
   
@@ -12,10 +11,9 @@
   determine_coefficients, these are in splinesc.c
 
 
-  $Id: spline.c,v 1.5 2001/03/08 03:04:49 becker Exp $
 
 
- */
+*/
 
 
 #define NR_END 1
@@ -58,42 +56,44 @@ void splint(COMP_PRECISION *xa,COMP_PRECISION *ya,
 	    COMP_PRECISION *y2a,int n,COMP_PRECISION x,
 	    DATA_PRECISION *y)
 {
-	int klo,khi,k;
-	COMP_PRECISION h,b,a;
+  int klo,khi,k;
+  COMP_PRECISION h,b,a;
 
-	klo=1;
-	khi=n;
-	while (khi-klo > 1) {
-		k=(khi+klo) >> 1;
-		if (xa[k] > x) khi=k;
-		else klo=k;
-	}
-	h=xa[khi]-xa[klo];
-	if (h == 0.0) {
-	  fprintf(stderr,"Bad xa input to routine splint\n");
-	  exit(-1);
-	}
-	a=(xa[khi]-x)/h;
-	b=(x-xa[klo])/h;
-	*y=a*ya[klo]+b*ya[khi]+((a*a*a-a)*y2a[klo]+(b*b*b-b)*y2a[khi])*(h*h)/6.0;
+  klo=1;
+  khi=n;
+  while (khi-klo > 1) {
+    k=(khi+klo) >> 1;
+    if (xa[k] > x)
+      khi=k;
+    else
+      klo=k;
+  }
+  h=xa[khi]-xa[klo];
+  if (h == 0.0) {
+    fprintf(stderr,"Bad xa input to routine splint\n");
+    exit(-1);
+  }
+  a=(xa[khi]-x)/h;
+  b=(x-xa[klo])/h;
+  *y=a*ya[klo]+b*ya[khi]+((a*a*a-a)*y2a[klo]+(b*b*b-b)*y2a[khi])*(h*h)/6.0;
 }
 
 COMP_PRECISION *vector(long  nl,long nh)
 /* allocate a COMP_PRECISION vector with subscript range v[nl..nh] */
 {
-	COMP_PRECISION *v;
+  COMP_PRECISION *v;
 
-	v=(COMP_PRECISION *)malloc((unsigned int) ((nh-nl+1+NR_END)*sizeof(COMP_PRECISION)));
-	if (!v) {
-	  fprintf(stderr,"memerror\n");
-	  exit(-1);
-	}
-	return v-nl+NR_END;
+  v=(COMP_PRECISION *)malloc((unsigned int) ((nh-nl+1+NR_END)*sizeof(COMP_PRECISION)));
+  if (!v) {
+    fprintf(stderr,"memerror\n");
+    exit(-1);
+  }
+  return v-nl+NR_END;
 }
 
 
 void free_vector(COMP_PRECISION *v,long nl,long nh)
 /* free a COMP_PRECISION vector allocated with vector() */
 {
-	free((FREE_ARG) (v+nl-NR_END));
+  free((FREE_ARG) (v+nl-NR_END));
 }

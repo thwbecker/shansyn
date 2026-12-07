@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: cmradialcorr.c,v 1.1 2011/04/01 20:43:39 becker Exp becker $ */
 #include "shansyn.h"
 
 
@@ -7,7 +6,6 @@
 // calculates the cross-model radial correlation function
 //
 //
-// $Id: cmradialcorr.c,v 1.1 2011/04/01 20:43:39 becker Exp becker $
 //
 
 int main(int argc, char **argv)
@@ -30,7 +28,7 @@ int main(int argc, char **argv)
     sscanf(argv[3],"%lf",&dmode);
     break;
   }
-  case 5:{
+  case 7:{			/* was case 5, which read past argv */
     sscanf(argv[3],"%lf",&dmode);
     sscanf(argv[4],DATA_FSCAN_FORMAT,&zmin);
     sscanf(argv[5],DATA_FSCAN_FORMAT,&zmax);
@@ -84,7 +82,7 @@ int main(int argc, char **argv)
       }
     break;
   } 
-   default:{
+  default:{
     fprintf(stderr,"%s: mode %i is undefined\n",argv[0],mode);
     exit(-1);
   }}

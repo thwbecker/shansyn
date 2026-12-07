@@ -1,8 +1,7 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: dfour1.c,v 1.4 2001/05/19 15:51:57 becker Exp $ */
 /* fast fourier transform from numerical recipes 
 
-*/
+ */
 #include <math.h>
 #include <stdio.h>
 #define SWAP(a,b) tempr=(double)(a);(a)=(b);(b)=(COMP_PRECISION)tempr

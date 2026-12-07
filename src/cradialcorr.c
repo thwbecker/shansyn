@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: cradialcorr.c,v 1.6 2009/04/16 00:55:29 becker Exp becker $ */
 #include "shansyn.h"
 
 //
@@ -7,7 +6,6 @@
 //
 // there is also a newer program called calc_radial_corr
 //
-// $Id: cradialcorr.c,v 1.6 2009/04/16 00:55:29 becker Exp becker $
 //
 
 int main(int argc, char **argv)
@@ -46,7 +44,7 @@ int main(int argc, char **argv)
     sscanf(argv[5],DATA_FSCAN_FORMAT,&dz);
     break;
   }
-   case 7:{
+  case 7:{
     sscanf(argv[2],"%lf",&dmode);
     sscanf(argv[3],DATA_FSCAN_FORMAT,&zmin);
     sscanf(argv[4],DATA_FSCAN_FORMAT,&zmax);
@@ -99,7 +97,8 @@ int main(int argc, char **argv)
 	  fprintf(stdout,"%g %g %g %g %g\n",
 		  model->d[i],model->d[j],1.0,1.0,1.0);
 	}else{
-	  layers[0] = i;layers[1] = j;
+	  layers[0] = i;
+	  layers[1] = j;
 	  
 	  tmp[0] = calc_correlation_model(out_model,
 					  -((model->lmax>=8)?(8):(model->lmax)),lmin,cmode,FALSE,layers);
@@ -116,7 +115,8 @@ int main(int argc, char **argv)
     break;
   }
   case 1:{
-    layers[0] = 0;layers[1] = 0;
+    layers[0] = 0;
+    layers[1] = 0;
     /* 
        compute matrix at interpolated values 
     */
@@ -142,11 +142,15 @@ int main(int argc, char **argv)
   } 
   case 2:{
     /* find distance to a certain correlation */
-    layers[0] = 0;layers[1] = 0;
+    layers[0] = 0;
+    layers[1] = 0;
 
     dr=0.1;
     for(z=zmin;z <= zmax+EPS_COMP_PREC;z+=dz){
-      r = 0;tmp[0]=1;z1=zmin;z2=zmin;
+      r = 0;
+      tmp[0]=1;
+      z1=zmin;
+      z2=zmin;
       while((tmp[0] > rdist)&&(z1>=zmin)&&(z1<=zmax)&& 
 	    (z2>=zmin)&&(z2<=zmax)){
 	r += dr;

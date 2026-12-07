@@ -1,7 +1,7 @@
 c
 c     code by boschi & woodhouse (GJI, 2006). distribution from SPICE website/Lapo Boschi as of 08/2006
 c
-c     minor changes by twb@usc.edu
+c     minor changes by thwbecker@post.harvard.edu
 c
 c     2026: double precision, arrays allocated at run time (no fixed
 c     limits on lmax or the number of data points), the matrix A is no

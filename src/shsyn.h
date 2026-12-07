@@ -1,12 +1,11 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: shsyn.h,v 1.5 2009/04/16 00:55:53 becker Exp becker $ */
 #include "shansyn.h"
 
 #ifndef BE_VERBOSE
- #define BE_VERBOSE FALSE
+#define BE_VERBOSE FALSE
 #endif
 #ifndef WPF
- #define WPF TRUE
+#define WPF TRUE
 #endif 
 
 
@@ -21,8 +20,8 @@
 #define OUT_FILE stdout
 
 /*
-   in sum mode, use the chirp-z FFT evaluation along latitude rings
-   for lmax >= this value, direct summation below
+  in sum mode, use the chirp-z FFT evaluation along latitude rings
+  for lmax >= this value, direct summation below
 */
 #ifndef SHSYN_CHIRP_MIN_L
 #define SHSYN_CHIRP_MIN_L 48

@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: interpolate_she_model.c,v 1.11 2009/04/16 00:55:29 becker Exp becker $ */
 #include "shansyn.h"
 
 /*
@@ -99,9 +98,9 @@ int interpolate_she_model(struct mod *out_model,
       exit(-1);
     }
     if((ca=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*
-				   model->n))==NULL)MEMERROR;
+				    model->n))==NULL)MEMERROR;
     if((cb=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*
-				   model->n))==NULL)MEMERROR;
+				    model->n))==NULL)MEMERROR;
     for(l=0;l <= lmax;l++){
       for(m=0;m <= l;m++){
 	k = POSLM(l,m);
@@ -115,7 +114,8 @@ int interpolate_she_model(struct mod *out_model,
 	  CHEBEV_FUNC(model->dmin,model->dmax,cb,model->n,z);
       }
     }
-    free(ca);free(cb);
+    free(ca);
+    free(cb);
     break;
   case SPLINES:
     if(out_model->vector_field){
@@ -138,7 +138,8 @@ int interpolate_she_model(struct mod *out_model,
 	*(out_model->b[0]+k) = 
 	  spline_base(model->dmin,model->dmax,cb,model->n,z);
       }
-    free(ca);free(cb);
+    free(ca);
+    free(cb);
     break;
   default:
     fprintf(stderr,"interpolate_she_model: can not deal with model type %i\n",

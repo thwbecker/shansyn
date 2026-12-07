@@ -1,9 +1,8 @@
 c
 c     code by boschi & woodhouse (GJI, 2006). distribution from SPICE website/Lapo Boschi as of 08/2006
 c
-c     minor changes by twb@usc.edu
+c     minor changes by thwbecker@post.harvard.edu
 c
-c     $Id: rotmx2.f,v 1.3 2006/08/03 00:20:24 becker Exp $
 
 c---------------------------------------------------------------------------
 cprog rotmx2

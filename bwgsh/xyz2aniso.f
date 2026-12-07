@@ -1,9 +1,8 @@
 c
 c     code by boschi & woodhouse (GJI, 2006). distribution from SPICE website/Lapo Boschi as of 08/2006
 c
-c     minor changes by twb@usc.edu
+c     minor changes by thwbecker@post.harvard.edu
 c
-c       $Id: xyz2aniso.f,v 1.4 2006/08/03 01:10:42 becker Exp $
 c
 c-----find fast 2psi or 4psi direction, and azimuthal anisotropy variation 
 c-----amplitude, over a grid, from gridded alpha_i files

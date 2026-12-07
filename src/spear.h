@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: spear.h,v 1.3 2009/04/16 00:55:53 becker Exp $ */
 /* 
    spear.c  related numerical recipes routines
 

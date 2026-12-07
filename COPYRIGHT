@@ -52,8 +52,10 @@ with their terms.
   by Ritsema et al. (1999), see the comments in that file.
 
 - bwgsh/: generalized spherical harmonics routines from the code of
-  Boschi and Woodhouse (2006), see bwgsh/read.me. No license statement
-  is included with that code.
+  Boschi and Woodhouse (2006), see bwgsh/read.me and bwgsh/README.md.
+  No license statement is included with that code. The programs
+  bwgsh/xyz2gsh_quad.f and bwgsh/gsh2xyz_fast.f were written in 2026
+  for this package; they use rotmx2.f from that code.
 
 - The programs link to the Generic Mapping Tools (GMT), netCDF and,
   optionally, LAPACK/BLAS libraries, which are distributed under their

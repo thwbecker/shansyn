@@ -79,7 +79,7 @@ int main(int argc, char **argv)
     sscanf(argv[9],"%i",&expect_gsh);
     break;
   }
-   default:{
+  default:{
     fprintf(stderr,"%s model_file depth [lmax, %i] [dz, %g] [steps, %i] [use_r2_w, %i] [nexp, %i] [extrapolate, %i] [gsh, %i]\n",
 	    argv[0],lmax,dz,steps,use_r2_weighting,nexp,extrapolate,expect_gsh);
     fprintf(stderr,"\textracts spherical harmonic expansion from model model_file\n\tat depth depth\n");
@@ -125,7 +125,10 @@ int main(int argc, char **argv)
     zmin = z-dz;
     zmax = z+dz;
     if(zmin>zmax){
-      tmp=zmin;zmin=zmax;zmax=tmp;dz=-dz;
+      tmp=zmin;
+      zmin=zmax;
+      zmax=tmp;
+      dz=-dz;
     }
     fprintf(stderr,"%s: averaging with dz: %g (from %g to %g), in %i steps, rw2: %i\n",
 	    argv[0],dz*2,zmin,zmax,steps,use_r2_weighting);

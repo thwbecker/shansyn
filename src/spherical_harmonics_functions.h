@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: spherical_harmonics_functions.h,v 1.17 2009/04/16 00:55:53 becker Exp becker $ */
 /*
 
   function declarations for spherical harmonics package

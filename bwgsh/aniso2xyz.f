@@ -1,9 +1,8 @@
 c
 c     code by boschi & woodhouse (GJI, 2006). distribution from SPICE website/Lapo Boschi as of 08/2006
 c
-c     minor changes by twb@usc.edu
+c     minor changes by thwbecker@post.harvard.edu
 c
-c     $Id: aniso2xyz.f,v 1.4 2006/08/03 01:10:42 becker Exp $
 c
 c--find eps1 and eps2 or eps3 and eps4 from fast azim. and ampl. of anisotropy
       character fileamp*80,fileang*80,stri1*4,stri2*4

@@ -2,7 +2,6 @@
 //
 // grd output part used by shsyn
 //
-// $Id: mygrdio.c,v 1.4 2009/04/16 00:55:29 becker Exp becker $
 //
 void grid_output(int out_mode,char *grdfilename,
 		 GMT_PRECISION *gmtval,
@@ -25,9 +24,10 @@ void grid_output(int out_mode,char *grdfilename,
     break;
   }
   case BINARY_STDOUT:{ /* output to stdout as a binary block */
-    if(verbose)fprintf(stderr,"%s: writing binary %i by %i grid with %i bytes/value to stdout\n",
-		       argv[0],nlon,nlat,
-		       (int)sizeof(GMT_PRECISION));
+    if(verbose)
+      fprintf(stderr,"%s: writing binary %i by %i grid with %i bytes/value to stdout\n",
+	      argv[0],nlon,nlat,
+	      (int)sizeof(GMT_PRECISION));
     if(fwrite(gmtval,sizeof(GMT_PRECISION),
 	      nlon*nlat,stdout)!=nlon*nlat){
       fprintf(stderr,"%s: write error\n",argv[0]);
@@ -35,7 +35,8 @@ void grid_output(int out_mode,char *grdfilename,
     break;
   }
   default:{
-    fprintf(stderr,"output mode mix up\n");exit(-1);
+    fprintf(stderr,"output mode mix up\n");
+    exit(-1);
   }}
 }
 
@@ -58,11 +59,17 @@ void my_gmt_write_grd(float *phival, BOOLEAN verbose,
   // initialize GMT grd file
   double wesn[4];
   GMT_grd_init (&grd, argc, argv, FALSE);
-  wesn[0] = xmin;wesn[1] = xmax;wesn[2] = ymin;wesn[3] = ymax;
+  wesn[0] = xmin;
+  wesn[1] = xmax;
+  wesn[2] = ymin;
+  wesn[3] = ymax;
   grd.node_offset = 0;
-  grd.x_min = xmin;	grd.x_max = xmax;
-  grd.y_min = ymin;	grd.y_max = ymax;
-  grd.x_inc = dx;	grd.y_inc = dy;
+  grd.x_min = xmin;
+  grd.x_max = xmax;
+  grd.y_min = ymin;
+  grd.y_max = ymax;
+  grd.x_inc = dx;
+  grd.y_inc = dy;
 
  
   grd.nx = nlon;//irint ((xmax-xmin)/dx)+ 1;
@@ -94,8 +101,13 @@ void my_gmt_write_grd(float *phival, BOOLEAN verbose,
   pad = -1;
   inc[GMT_Y] = dy;
   inc[GMT_X] = dx;
-  par[0] = nlon;par[1] = nlat;
-  wesn[0] = xmin;wesn[1] = xmax;wesn[2] = ymin; wesn[3] = ymax;wesn[4]=wesn[5]=0;
+  par[0] = nlon;
+  par[1] = nlat;
+  wesn[0] = xmin;
+  wesn[1] = xmax;
+  wesn[2] = ymin;
+  wesn[3] = ymax;
+  wesn[4]=wesn[5]=0;
 
   G = GMT_Create_Data (*API, GMT_IS_GRID, GMT_IS_SURFACE,GMT_CONTAINER_AND_DATA,
 		       par,wesn,inc,GMT_GRID_NODE_REG,pad,NULL);

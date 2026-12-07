@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: powercorr.c,v 1.10 2009/04/16 00:55:29 becker Exp becker $ */
 #include "shansyn.h"
 
 /* 
@@ -138,12 +137,12 @@ COMP_PRECISION degree_power_model(struct mod *model,int l,int layer,BOOLEAN norm
     power = degree_power(model->a[layer],model->b[layer],l,normalize_by_ncoeff);
     break;
   case 1:
-     /* vector field using P + T, should
-	really do differently
-     */
-      power = degree_power(model->amp[layer],model->bmp[layer],l,normalize_by_ncoeff) + 
-	degree_power(model->amt[layer],model->bmt[layer],l,normalize_by_ncoeff);
-      break;
+    /* vector field using P + T, should
+       really do differently
+    */
+    power = degree_power(model->amp[layer],model->bmp[layer],l,normalize_by_ncoeff) +
+      degree_power(model->amt[layer],model->bmt[layer],l,normalize_by_ncoeff);
+    break;
   case 2:
     /* GSH */
     power = degree_power_gsh(model->amp[layer],model->amt[layer],
@@ -161,10 +160,10 @@ COMP_PRECISION degree_power_model(struct mod *model,int l,int layer,BOOLEAN norm
 
 /*
 
-calculates power per degree and unit area, normalized by the 2l+1
-entries
+  calculates power per degree and unit area, normalized by the 2l+1
+  entries
 
-(note: this is in units of value^2, i.e. take sqrt later
+  (note: this is in units of value^2, i.e. take sqrt later
 
 */
 COMP_PRECISION degree_power(COMP_PRECISION *a,
@@ -299,7 +298,8 @@ COMP_PRECISION correlation_gsh(COMP_PRECISION *ar, COMP_PRECISION *ai,
   }
   /* actually calculate correlation */
   corr = corr_sub(x,y,n,&prob,cmode);
-  free(x);free(y);
+  free(x);
+  free(y);
   return(corr);
 }
 void add_to_xy(COMP_PRECISION **x, COMP_PRECISION **y, 
@@ -336,9 +336,9 @@ void add_to_xy_float(COMP_PRECISION **x, COMP_PRECISION **y,
 
 /*
 
-calculate linear correlation coefficient between two model
-expansions, weighted by each degree if weighted_by_degree is set
-(this is no good)
+  calculate linear correlation coefficient between two model
+  expansions, weighted by each degree if weighted_by_degree is set
+  (this is no good)
 
 */
 COMP_PRECISION correlation(COMP_PRECISION *a, COMP_PRECISION *b,
@@ -368,7 +368,8 @@ COMP_PRECISION correlation(COMP_PRECISION *a, COMP_PRECISION *b,
     }
   }
   corr = corr_sub(x,y,n,&prob,cmode);
-  free(x);free(y);
+  free(x);
+  free(y);
   return(corr);
 }
 
@@ -405,7 +406,8 @@ COMP_PRECISION correlation_pt(COMP_PRECISION *ap, COMP_PRECISION *bp, /* first f
     }
   }
   corr = corr_sub(x,y,n,&prob,cmode);
-  free(x);free(y);
+  free(x);
+  free(y);
   return(corr);
 }
 
@@ -429,7 +431,8 @@ COMP_PRECISION ccl_correlation(COMP_PRECISION *a, COMP_PRECISION *b,
   }
   *dof = n;
   corr = corr_sub(x,y,n,&prob,cmode);
-  free(x);free(y);
+  free(x);
+  free(y);
   return(corr);
 }
 
@@ -439,7 +442,7 @@ COMP_PRECISION ccl_correlation(COMP_PRECISION *a, COMP_PRECISION *b,
   calculates correlation based on 1/(2l+1) coefficients
   (not good)
 
- */
+*/
 COMP_PRECISION weighted_correlation(COMP_PRECISION *a, COMP_PRECISION *b,
 				    COMP_PRECISION *c, COMP_PRECISION *d,
 				    int l,int lmin,

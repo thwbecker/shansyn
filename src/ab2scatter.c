@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: ab2scatter.c,v 1.2 2005/10/12 19:16:19 becker Exp becker $ */
 #include "shansyn.h"
 
 
@@ -26,7 +25,8 @@ int main(int argc, char **argv)
 		 (b+POSLM(l, m))))!=2){
 	fprintf(stderr,
 		"%s: read error, l=%i m=%i\n\n",
-		argv[0],l,m);exit(-1);}
+		argv[0],l,m);exit(-1);
+      }
   for(l=0;l<=lmax;l++){
     printf("%g\n",a[POSLM(l,0)]);
     for(m=1;m<=l;m++){

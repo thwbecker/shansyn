@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: write_coefficients.c,v 1.8 2009/04/16 00:55:29 becker Exp becker $ */
 
 #include "shansyn.h"
 
@@ -26,7 +25,8 @@ void write_nonzero_coefficients(COMP_PRECISION **a,
       }else{
 	for(i=0;i < nexp;i++){
 	  if(one_column){
-	    fprintf(out,ASCII_DATA_FORMAT,*(a[i]+os));fprintf(out,"\n");
+	    fprintf(out,ASCII_DATA_FORMAT,*(a[i]+os));
+	    fprintf(out,"\n");
 	    fprintf(out,ASCII_DATA_FORMAT,*(b[i]+os));
 	  }else{
 	    fprintf(out,COEFF_DATA_FORMAT,*(a[i]+os),*(b[i]+os));
@@ -187,10 +187,13 @@ void write_model_layer(struct mod *model, int layer,
       write_coefficients(a,b,model[0].lmax,fac,
 			 write_lmax,out,nexp);
       
-      }
+    }
   }
 
-  free(a);free(b);
-  free(amp);free(bmp);
-  free(amt);free(bmt);
+  free(a);
+  free(b);
+  free(amp);
+  free(bmp);
+  free(amt);
+  free(bmt);
 }

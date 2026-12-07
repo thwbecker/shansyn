@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: modmodellmax.c,v 1.5 2009/04/16 00:55:29 becker Exp becker $ */
 #include "shansyn.h"
 //
 // add additional zero value spherical harmonic coefficients or reduce nominal

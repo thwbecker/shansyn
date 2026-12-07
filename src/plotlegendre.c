@@ -1,5 +1,4 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: plotlegendre.c,v 1.7 2001/05/19 15:51:57 becker Exp becker $ */
 #include "shansyn.h"
 /*
   
@@ -10,8 +9,8 @@
 */
 
 void gauleg_orig(COMP_PRECISION ,COMP_PRECISION ,
-		COMP_PRECISION *,COMP_PRECISION *,
-		int );
+		 COMP_PRECISION *,COMP_PRECISION *,
+		 int );
 #define PLG_OUTPUT_FORMAT "%22.15e %22.15e\n"
 /* above this size (MB), the full Legendre table is not computed and
    single functions are evaluated instead */
@@ -29,16 +28,17 @@ int main(int argc, char *argv[] )
     sscanf(argv[4],"%i",&form);
     break;
   }case 4:{
-    sscanf(argv[1],"%i",&l);
-    sscanf(argv[2],"%i",&m);
-    sscanf(argv[3],"%i",&nlat);
-    form=0;
-    break;
-  }
+     sscanf(argv[1],"%i",&l);
+     sscanf(argv[2],"%i",&m);
+     sscanf(argv[3],"%i",&nlat);
+     form=0;
+     break;
+   }
   case 3:{
     sscanf(argv[1],"%i",&l);
     sscanf(argv[2],"%i",&m);
-    nlat=101;form=0;
+    nlat=101;
+    form=0;
     break;
   }
   default:{
@@ -89,7 +89,9 @@ int main(int argc, char *argv[] )
     fprintf(stderr,"%s: Assoc. Legendre Pol_{%i}^{%i}, Gauss quad. points\n",argv[0],l,m);
     if(((abscissas=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*(lmax+1)))==NULL)||
        ((weights=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*(lmax+1)))==NULL)){
-      fprintf(stderr,"%s: memerror for Gauss\n",argv[0]);exit(-1);}
+      fprintf(stderr,"%s: memerror for Gauss\n",argv[0]);
+      exit(-1);
+    }
     gauleg_orig(1.0,-1.0,abscissas-1,weights-1,lmax+1);
     for(i=0;i<lmax+1;i++)
       fprintf(stdout,PLG_OUTPUT_FORMAT,*(abscissas+i),*(weights+i));
@@ -98,14 +100,17 @@ int main(int argc, char *argv[] )
       y=(COMP_PRECISION *)calloc(sizeof(COMP_PRECISION),nlat);
       /* y coordinate */
       if((y=(COMP_PRECISION *)calloc(nlat,sizeof(COMP_PRECISION)))==NULL)
-	{fprintf(stderr,"memerror\n");exit(-1);};
+	{
+	  fprintf(stderr,"memerror\n");
+	  exit(-1);
+	};
       j=nlat-1;
       for(i=0;i<nlat;i++)
 	*(y+i)=-1.0+(COMP_PRECISION)i/(COMP_PRECISION)j*2.0;
       
       /*
-	 the full table holds all l' <= l, m' <= l' at all points;
-	 for large l, evaluate the single function instead
+	the full table holds all l' <= l, m' <= l' at all points;
+	for large l, evaluate the single function instead
       */
       table_mb = (COMP_PRECISION)lmsize * (COMP_PRECISION)nlat *
 	(COMP_PRECISION)sizeof(COMP_PRECISION)/ONE_MEGABYTE;

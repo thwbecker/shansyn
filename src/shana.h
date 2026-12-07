@@ -1,9 +1,7 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
-/* $Id: shana.h,v 1.16 2009/04/16 00:55:53 becker Exp becker $ */
 //
 // header file for shana.c, expansion routine
 // 
-// $Id: shana.h,v 1.16 2009/04/16 00:55:53 becker Exp becker $
 //
 #include <stdlib.h>
 #include <stdio.h>
@@ -12,7 +10,7 @@
 #include "shansyn.h"
 
 #ifndef BE_VERBOSE
- #define BE_VERBOSE 0
+#define BE_VERBOSE 0
 #endif
 /* reduces lmax automatically for trapezoidal integration
    to suit lmax+1 <= nlat */
@@ -33,7 +31,7 @@
 
 
 #ifndef GMT_PRECISION
- #define GMT_PRECISION DATA_PRECISION
+#define GMT_PRECISION DATA_PRECISION
 #endif
 
 

@@ -6,7 +6,7 @@ GMT. It also includes tools for layered models, e.g. the seismic
 tomography models of the Becker and Boschi (G-Cubed, 2002)
 compilation.
 
-Copyright (C) 1999 - 2026 Thorsten Becker (twb@ig.utexas.edu).
+Copyright (C) 1999 - 2026 Thorsten Becker (thwbecker@post.harvard.edu).
 Distributed under the GNU General Public License, version 2 or later,
 except for the parts listed in [COPYRIGHT](COPYRIGHT), which have other
 authors and terms. See [COPYING](COPYING) for the license text.
@@ -80,10 +80,10 @@ Each program prints its usage with -h.
                 needs numpy, pyshtools, netCDF4, gmt), a GMT API test program
     examples/   example scripts and the GMT settings they use
     doc/        documentation
-    bwgsh/      generalized spherical harmonics routines from Boschi and
-                Woodhouse (2006), a separate package with its own makefile
-                (cd bwgsh; make), binaries in bin/, tests in
-                tests/run_bwgsh_tests.sh, see bwgsh/read.me
+    bwgsh/      generalized spherical harmonics programs, based on the code of
+                Boschi and Woodhouse (2006), a separate package with its own
+                makefile (cd bwgsh; make), binaries in bin/$ARCH/, see
+                bwgsh/README.md
 
 ## Tomography models
 
@@ -123,9 +123,14 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
   the single precision tolerance and had relative errors up to ~1e-6
   near the poles for about 1000 points.
 - bwgsh: double precision throughout, no fixed limits on lmax and the
-  number of data points, fixes of two memory errors, and a new program
-  xyz2gsh_quad for fast, exact expansions of data on regular global
-  grids, see bwgsh/read.me.
+  number of data points, fixes of memory errors and of the south pole,
+  and the new programs xyz2gsh_quad (analysis by quadrature on regular
+  global grids) and gsh2xyz_fast (synthesis by latitude rings); the
+  original programs are kept, see bwgsh/README.md.
+- calc_pt_corr read past its coefficient arrays for expansions with
+  lmax < 50 (random output for the higher degrees); mod_modelbase
+  crashed when writing the converted model (uninitialized flags);
+  cmradialcorr ignored the depth range arguments.
 - The repository was reorganized (sources in src/), unused files and
   Makefile rules for programs that could not be built (shsyn-xsection,
   single precision versions) were removed. shsyn-xsection and
@@ -133,11 +138,18 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
 
 ## Credits
 
-shansyn was written by Thorsten Becker. The 2026 revision (exact
-quadrature, faster analysis and synthesis, extended range Legendre
-functions, bug fixes, tests, examples, reorganization, and
-documentation) was written with Claude, an AI assistant by Anthropic,
-working with Thorsten Becker. Third party code is listed in
-[COPYRIGHT](COPYRIGHT).
+shansyn was written by Thorsten Becker. Parts that are not original to
+this package, such as routines based on Numerical Recipes, the
+S20RTS spline routines (Ritsema et al., 1999), and the generalized
+spherical harmonics code of Boschi and Woodhouse (2006) in bwgsh/, are
+listed in [COPYRIGHT](COPYRIGHT).
+
+The 2026 revision was written with Claude, an AI assistant by
+Anthropic, working with Thorsten Becker. It includes the exact
+quadrature analysis and the faster analysis and synthesis in shana
+and shsyn, the extended range Legendre functions, the new bwgsh
+programs xyz2gsh_quad and gsh2xyz_fast, bug fixes, tests, examples,
+the reorganization of the repository and of the C code formatting, and
+the documentation.
 
 Please notify the author of bugs or inconsistencies.
