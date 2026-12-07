@@ -5,6 +5,12 @@ based on the SHTOOLS Legendre functions
 
 requires numpy, pyshtools, netCDF4, and the gmt executable (xyz2grd)
 
+the vector output of shsyn is also compared with the gradient routine
+of SHTOOLS (SHCoeffs.gradient), independent of the reference synthesis
+below: for the gradient of a scalar field (shsyn out_mode 4), and for a
+toroidal field, whose components are those of the gradient of the
+toroidal scalar divided by sqrt(l(l+1)), rotated by 90 degrees
+
 usage: check_independent.py [--bin bin/x86_64] [--lmax 40]
 
 conventions (as in shansyn): real, fully normalized harmonics
@@ -105,6 +111,48 @@ def run(cmd, cwd, stdin=None):
 def err(c, ref):
     return np.sqrt(np.sum((c-ref)**2)/np.sum(ref**2))
 
+def compare_with_shtools_gradient(b, L, tmp):
+    """shsyn gradient and toroidal output vs SHTOOLS SHCoeffs.gradient
+
+    shsyn writes 1/sin(theta) d_phi (vec_p.grd) and d_theta (vec_t.grd,
+    theta colatitude, i.e. southward); a toroidal field with coefficients
+    T has u_theta = 1/sin(theta) d_phi Y and u_phi = -d_theta Y with Y
+    formed from T_lm/sqrt(l(l+1)). the grids are compared away from the
+    pole rows, where vector components depend on the convention
+    """
+    # DH2 grid of SHTOOLS with the same nodes as a shsyn grid line
+    # registered global grid: 2 (lg+1) latitudes, spacing 180/(2 (lg+1))
+    lg = min(g for g in (89, 179, 359, 719) if g >= L)
+    dx = 180.0/(2*(lg+1))
+    k = np.array([0.0] + [1/np.sqrt(l*(l+1)) for l in range(1, L+1)])
+    zero = np.zeros((2, L+1, L+1))
+    cases = [('gradient', rand_coeffs(L, 8), '4'),
+             ('toroidal', rand_coeffs(L, 9, True), '3')]
+    for lab, c, mode in cases:
+        if lab == 'gradient':
+            write_ab([c], os.path.join(tmp, 'g.ab'))
+            g = pysh.SHCoeffs.from_array(c, normalization='ortho', csphase=-1)
+        else:
+            write_ab([zero, c], os.path.join(tmp, 'g.ab'))
+            g = pysh.SHCoeffs.from_array(c*k[None, :, None], normalization='ortho', csphase=-1)
+        run([b+'/shsyn', f'{dx:.12g}', '0', mode], tmp, open(os.path.join(tmp, 'g.ab'), 'rb').read())
+        x, y, vp = read_grd(os.path.join(tmp, 'vec_p.grd'))
+        x, y, vt = read_grd(os.path.join(tmp, 'vec_t.grd'))
+        grad = g.gradient(grid='DH2', lmax=lg, lmax_calc=L, extend=True, radius=1.0)
+        lats, lons = grad.theta.lats(), grad.theta.lons()
+        ilat = [int(np.argmin(np.abs(lats - v))) for v in y]
+        ilon = [int(np.argmin(np.abs(lons - v))) for v in x]
+        if not (np.allclose(lats[ilat], y) and np.allclose(lons[ilon], x)):
+            raise RuntimeError('grid nodes of shsyn and SHTOOLS differ')
+        gt = grad.theta.data[np.ix_(ilat, ilon)]
+        gp = grad.phi.data[np.ix_(ilat, ilon)]
+        if lab == 'toroidal':
+            gt, gp = gp, -gt          # u_theta, u_phi
+        inner = np.abs(y) < 90.0 - dx/2
+        et = np.max(np.abs(vt[inner]-gt[inner]))/np.max(np.abs(gt[inner]))
+        ep = np.max(np.abs(vp[inner]-gp[inner]))/np.max(np.abs(gp[inner]))
+        print(f"  shsyn {lab:8s} vs SHTOOLS gradient, {dx:g} deg grid: max error / max: theta {et:.1e}  phi {ep:.1e}")
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bin', default='bin/' + os.uname().machine.lower())
@@ -153,6 +201,11 @@ def main():
         e = max(np.max(np.abs(zp-up))/np.max(np.abs(up)), np.max(np.abs(zt-ut))/np.max(np.abs(ut)))
         print(f"  shsyn vector, sum mode {sm}, grid {zp.shape}: max error / max |u| {e:.1e}"
               + ("  (limited by the reference at the pole rows)" if sm == "0" else ""))
+    # vector output vs the gradient routine of SHTOOLS
+    if hasattr(pysh.SHCoeffs, 'gradient'):
+        compare_with_shtools_gradient(b, L, tmp)
+    else:
+        print("  skipping the comparison with SHCoeffs.gradient (not in this pyshtools version)")
 
 if __name__ == '__main__':
     main()
