@@ -72,6 +72,10 @@ c     factor exp(i m phi) accumulated in single precision)
       double complex cfac,dfac
       data radian/57.295779513082321d0/,rr4pi/0.282094791773878d0/
       theta=(90.d0-xlat)/radian
+c     rotmx2 stops for theta > its pi = 3.14159265358979, which is
+c     slightly smaller than the double precision value computed above
+c     for xlat = -90; this only changes points that stopped before
+      if(theta.gt.3.14159265358979d0)theta=3.14159265358979d0
       dfac=exp(dcmplx(0.d0,xlon/radian))
       k=0
       ka=0

@@ -17,7 +17,8 @@ HDR_FLS = prec.h
 
 
 # binaries
-BINS = $(BDIR)/xyz2aniso $(BDIR)/xyz2gsh $(BDIR)/aniso2xyz $(BDIR)/gsh2xyz
+BINS = $(BDIR)/xyz2aniso $(BDIR)/xyz2gsh $(BDIR)/aniso2xyz $(BDIR)/gsh2xyz \
+	$(BDIR)/xyz2gsh_quad
 
 # library
 LIBS = $(ODIR)/libgsh.a

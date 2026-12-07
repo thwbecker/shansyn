@@ -14,6 +14,11 @@ Changes in 2026 (written with Claude, an AI assistant by Anthropic):
   was too small for 2phi and 4phi models with lmax >= 39 (crash), and
   its "interrupt expansion at l=" option had no effect
 - xyz2gsh writes the coefficients with 15 digits
+- ylmv4 stopped (via rotmx2) for points at the south pole, because the
+  colatitude computed for -90 degrees slightly exceeded the value of pi
+  used in rotmx2; such points are now set to that value, other results
+  are unchanged
+- new program xyz2gsh_quad, see below
 
 rotmx2.f is unchanged: its d^l_mN(theta), N = 0, 2, 4, were checked for
 orthonormality with Gauss-Legendre quadrature, with errors of about
@@ -22,7 +27,27 @@ orthonormality with Gauss-Legendre quadrature, with errors of about
 xyz2gsh solves the least squares problem with normal equations, whose
 cost grows as about ncoef^2 per datum, i.e. about lmax^6 for global
 grids; 2phi with lmax = 40 on a 2 degree grid took about 3 minutes on
-the test machine. ../tests/run_bwgsh_tests.sh runs round trip tests.
+the test machine.
+
+xyz2gsh_quad computes the same expansions for data on regular global
+grids by quadrature, using that the basis functions of ylmv4 are
+orthogonal on the sphere (for terms 2 and 4 under the inner product
+int (c_pp c'_pp + c_tp c'_tp) dOmega). It has the same input and
+output formats as xyz2gsh and asks for lmax, the term, the input and
+the output file (no damping). The grid can be given in any line order,
+with equally spaced longitudes covering 360 degrees (a repeated column
+at 360 is ignored) and latitudes either at cell centers (Fejer's first
+rule) or including the poles (Clenshaw-Curtis rule). For a field that
+is band limited to lmax, the result is exact up to rounding as long as
+lmax <= (nlat-1)/2; for data with power above lmax, it is the
+projection onto the degrees up to lmax, whereas the (unweighted) least
+squares fit of xyz2gsh differs from that. In the tests, both programs
+agreed to about 1e-14 for band limited data, and xyz2gsh_quad took
+0.03 s for 2phi with lmax = 40 on a 2 degree grid, and 0.3 s for
+lmax = 110 on a 0.75 degree grid. xyz2gsh remains the choice for
+irregular data and for damped fits.
+
+../tests/run_bwgsh_tests.sh runs round trip tests of both programs.
 
 ________________________________________________________________________________
 

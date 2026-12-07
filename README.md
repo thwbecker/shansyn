@@ -123,8 +123,9 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
   the single precision tolerance and had relative errors up to ~1e-6
   near the poles for about 1000 points.
 - bwgsh: double precision throughout, no fixed limits on lmax and the
-  number of data points, and fixes of two memory errors, see
-  bwgsh/read.me.
+  number of data points, fixes of two memory errors, and a new program
+  xyz2gsh_quad for fast, exact expansions of data on regular global
+  grids, see bwgsh/read.me.
 - The repository was reorganized (sources in src/), unused files and
   Makefile rules for programs that could not be built (shsyn-xsection,
   single precision versions) were removed. shsyn-xsection and
