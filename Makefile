@@ -130,6 +130,10 @@ really_all: obj_directories $(PROGRAMS) $(PROGRAMS_DBG)
 
 install: all 
 
+# round trip tests of shsyn and shana, see tests/run_tests.sh
+test: all
+	bash tests/run_tests.sh $(BDIR)
+
 auto_proto.h:
 	rm auto_proto.h;\
 	cproto $(INCLUDES) -f2 *.c | grep -v main > auto_proto.h
@@ -149,7 +153,7 @@ obj_directories:
 	fi;
 
 clean: 
-	rm $(ODIR)/*.o $(ODIR)/*.a
+	rm -f $(ODIR)/*.o $(ODIR)/*.a
 
 
 

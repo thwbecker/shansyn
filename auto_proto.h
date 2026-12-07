@@ -67,8 +67,8 @@ void fit_base_functions(double, double, double *, double *, struct mod *, double
 /* model2scatter.c */
 /* modmodellmax.c */
 /* mygrdio.c */
-void grid_output(int, char *, float *, int, int, double, double, double, double, double, double, int, char **, int, unsigned short, struct GMTAPI_CTRL **);
-void my_gmt_write_grd(float *, unsigned short, int, char **, char *, int, int, double, double, double, double, double, double, struct GMTAPI_CTRL **);
+void grid_output(int, char *, float *, int, int, double, double, double, double, double, double, int, char **, int, unsigned short, void **);
+void my_gmt_write_grd(float *, unsigned short, int, char **, char *, int, int, double, double, double, double, double, double, void **);
 /* myopen.c */
 FILE *myopen(char *, char *);
 FILE *myopen_wn(char *, char *, char *);
@@ -98,6 +98,7 @@ void free_convert_matrix(double **, long, long, long, long);
 /* ones.c */
 float checker(int, int, int, int, int);
 /* plgndr.c */
+void plgndr_init_coeff(int);
 void plgndr(double *, int, double *, int);
 void plgndr_g(double *, int, int, double *);
 void plgndr2(float *, int, double *, int);
@@ -137,21 +138,32 @@ void copy_model_par(struct mod *, struct mod *);
 void select_lms(int, int, int *, int *, int *);
 /* shana.c */
 void calc_coeff(float **, int, int, int, char *, int, float *, int, int, int, float, float, float, float, float, float, int, int, int, double);
-void make_a(int, int, int, float **, float *, int, char *, int, int *, double, int, int, float *, int);
+void make_a(int, int, int, double **, float *, int, char *, int, int *, double, int, int, double *, int);
 int aij(int, int, int, int, int);
 double interpolate(double *, float *, double, int);
 float dist_rad(float *, int, int);
 void check_opmode(char *, int *, char *, int *, int *);
 void gmt2myconvention_rotate4(float *, int, int, float);
-void gmt2myconvention_rotate(float *, int, int, float, struct GMT_GRID *);
+void gmt2myconvention_rotate(float *, int, int, float, struct GMT_GRID *, void *);
 void phelp(char *);
 void minmax(float *, float *, float *, float *, int);
 void field_message(float, float, float, float, float, float, int, int, float, float, float, char *);
+void lat_quadrature_weights(int, int, double *);
+void ring_fourier_sums(float *, int, int, int, double *, int, double *, double *);
+void block_analysis(float *, int, int, int, int, double *, double *, double *, int, int, double, double *, double *, double *, double *);
+void ring_add_scalar(double *, double, int, double *, double *, double *, double *);
+void ring_add_vector(double *, double *, double, double, double *, int, double *, double *, double *, double *, double *, double *, double *, double *);
+void vector_basis_factors(int, int, double, double, double, int, double, double, double *, double *);
 /* shsyn.c */
 int nextpwrtwo(int);
 void phelp(char *);
 void read_ab(double *, double *, int, char *, FILE *, int, int, int);
 void check_out_mode(char *, int *, char *);
+void ring_synthesis_coeff(int, int, double, double *, double *, int, double *, double *, double *, double *);
+void ring_evaluate_sum(double *, double *, int, int, double *, double *, double *);
+void ring_evaluate_fft(double *, double *, int, int, double *, double *);
+void chirp_setup(int, int, double, double, int *, double **, double **, double **);
+void ring_evaluate_chirp(double *, double *, int, int, int, double *, double *, double *, double *, double *);
 /* spear.c */
 double corr_sub(double *, double *, int, double *, int);
 void pearsn(double [], double [], unsigned long, double *, double *, double *, int);
@@ -162,6 +174,7 @@ double erfcc(double);
 double betai(double, double, double);
 double betacf(double, double, double);
 /* sphex_lin_reg.c */
+void sphex_lin_reg(double *, double *, double *, double *, double *, double *, int, int, int, double *);
 /* spline.c */
 void splint(double *, double *, double *, int, double, float *);
 double *vector(long, long);

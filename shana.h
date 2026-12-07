@@ -13,8 +13,6 @@
 
 #ifndef BE_VERBOSE
  #define BE_VERBOSE 0
-#else
- #define BE_BERBOSE 1
 #endif
 /* reduces lmax automatically for trapezoidal integration
    to suit lmax+1 <= nlat */
@@ -43,6 +41,7 @@
 
 /* integration modes */
 #define TRAPEZOIDAL 0
+#define QUADRATURE 1	/* Clenshaw-Curtis or Fejer weights in latitude */
 #define GAUSSIAN 2
 #define LEAST_SQUARES 3
 
@@ -64,13 +63,13 @@
 
 
 // default settings
-#define DEF_INT_MODE TRAPEZOIDAL
+#define DEF_INT_MODE QUADRATURE
 #define DEF_LMAX 31
 #define DEF_OPMODE 2
 #define DEF_DAMPING 0.0
 
 #ifdef USE_LAPACK
 /* LAPACK */
-extern void sgels_( char *, int *, int *,int *, float *, int *, float *, int *, float *, int *, int *);
-void solver_ab_lls(float *, int , int ,float *,char *);
+extern void dgels_( char *, int *, int *,int *, double *, int *, double *, int *, double *, int *, int *);
+void solver_ab_lls(COMP_PRECISION *, int , int ,COMP_PRECISION *,char *);
 #endif

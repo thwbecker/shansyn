@@ -24,28 +24,24 @@
 
 int main(int argc, char **argv )
 {
-  int lmax,i,j,l,m,nlon,nlon1,wrap_around,
-    nlat,sum_mode,out_mode,rsize,lmax1,nn=0,os1,
-    lmsize,rslmsize,nnt2,nnt4,m2,j2,rc,
+  int lmax,i,j,k,m,nlon,nlon1,wrap_around,
+    nlat,sum_mode,out_mode,lmax1,nn=0,os1,
+    lmsize,rslmsize,rc,nout,
     writeparameterfile=WPF,nr_of_coeff_sets;
-  COMP_PRECISION a,b,dx,dy,dtheta,thetamin,thetamax,
-    dincx,dincy,*y,min,max,avg,*r,xmin,xmax,
-    ymin,ymax,one_over_l_fac,phi,
-    *x,*sinarr,*cosarr,theta,value,p_array_size,
-    sin_fac,fac,tmp,*tmparr,*ap,*bp,*phival,*dptheta,
-    dummy,*p;
-  BOOLEAN use_p_array,calcder,verbose,changed_bounds=FALSE,grd_out;
+  COMP_PRECISION dx,dy,dtheta,thetamin,thetamax,
+    dincx,dincy,*y,min,max,avg,xmin,xmax,
+    ymin,ymax,phi,
+    *sinarr,*cosarr,tmp,*tmparr,*ap,*bp,*row,*dptheta,
+    *p,*cf,*sf,*bfft,*wa,*wj;
+  int nfft;
+  BOOLEAN calcder,verbose,changed_bounds=FALSE,grd_out,use_chirp;
   GMT_PRECISION *gmtval;
   char grdfilename[2000]="";
   FILE *out;
 #ifndef USE_GMT4
-  struct GMTAPI_CTRL  *API;
+  void *API;
 #endif
-#ifdef BE_VERBOSE
-  verbose=TRUE;
-#else 
-  verbose=FALSE;
-#endif
+  verbose=(BE_VERBOSE)?(TRUE):(FALSE);
   /* 
      handle command line arguments 
   */
@@ -155,10 +151,6 @@ int main(int argc, char **argv )
       nr_of_coeff_sets=2;
     else
       nr_of_coeff_sets=1;
-    if(sum_mode != FFT_SUM){
-      sum_mode=FFT_SUM;
-      fprintf(stderr,"%s: switching to Fourier sum mode for vector fields\n",argv[0]);
-    }
   }
   if((out_mode==ONE_GRD) || (out_mode==TWO_GRDS) || (out_mode==GRADIENT))
     grd_out = TRUE;
@@ -188,8 +180,9 @@ int main(int argc, char **argv )
   lmax1=lmax+1;
   rslmsize=lmax1*(lmax1+1);
   lmsize=(int)((COMP_PRECISION)rslmsize/2.0);
-  nlat=(int)((ymax-ymin)/dincy)+1;
-  nlon=(int)((xmax-xmin)/dincx)+1;
+  /* number of nodes; the upper bounds are adjusted below to match */
+  nlat=(int)floor((ymax-ymin)/dincy+1e-6)+1;
+  nlon=(int)floor((xmax-xmin)/dincx+1e-6)+1;
   /* 
      for FFT, change the number of points in longitude to multiple of the FFT 2^n
      further, adjust the phi values
@@ -209,15 +202,28 @@ int main(int argc, char **argv )
     // even though we only calculate up to 360-dx
     xmax=xmin+dx*((COMP_PRECISION)(nlon-1));
 
-    dy=(ymax-ymin)/(COMP_PRECISION)(nlat-1);
-    ymax =  90.0-(((out_mode==TWO_GRDS)||(out_mode==GRADIENT))?(dy/2.0):(0.0));
-    ymin = -90.0+(((out_mode==TWO_GRDS)||(out_mode==GRADIENT))?(dy/2.0):(0.0));
+    if((out_mode==TWO_GRDS)||(out_mode==GRADIENT)){
+      /*
+	 avoid the poles: nlat nodes at cell centers, the previous
+	 version wrote a header with nlat-1 rows and a different
+	 spacing
+      */
+      dy = 180.0/(COMP_PRECISION)nlat;
+      ymax =  90.0 - dy/2.0;
+      ymin = -90.0 + dy/2.0;
+    }else{
+      dy = 180.0/(COMP_PRECISION)(nlat-1);
+      ymax =  90.0;
+      ymin = -90.0;
+    }
 
     wrap_around=1;
   }else{
-    // no changes necessary
     dx = dincx;
     dy = dincy;
+    /* make the upper bounds consistent with the node count */
+    xmax = xmin + dx*(COMP_PRECISION)(nlon-1);
+    ymax = ymin + dy*(COMP_PRECISION)(nlat-1);
     wrap_around=0;
   }
   if(verbose){
@@ -235,670 +241,175 @@ int main(int argc, char **argv )
     fclose(out);
   }
   /* 
-     lookup tables for Legendre function values 
-     and coordinates 
-  */ 
-  if(verbose)
-    fprintf(stderr,"%s: constructing lookup tables (Legendre functions) ...\n",argv[0]);
-  /* 
-     y coordinates, evenly spaced in z-units, 
-     i.e. cos(theta) 
+     y coordinates, cos(theta), from ymin (south) to ymax
   */
-  if((y=(COMP_PRECISION *)
-      calloc(nlat,sizeof(COMP_PRECISION)))==NULL)
+  if((y=(COMP_PRECISION *)calloc(nlat,sizeof(COMP_PRECISION)))==NULL)
     MEMERROR;
-  thetamin= LATITUDE2THETA(ymin); 
-  thetamax= LATITUDE2THETA(ymax);
-  dtheta=(thetamax-thetamin)/
-    ((COMP_PRECISION)(nlat-1));
-  for(theta=thetamin,i=0;i<nlat;i++,theta += dtheta)
-    y[i] = cos(theta);
-  
-  // decide if we want to keep all Legendre functions in memory
-  p_array_size=(double)(lmsize*nlat*sizeof(COMP_PRECISION))/ONE_MEGABYTE;
-  if(p_array_size < P_MEM_LIMIT){
-    if((p=(COMP_PRECISION *)
-	calloc(lmsize*nlat,sizeof(COMP_PRECISION)))==NULL){
-      fprintf(stderr,"%s: memerror for p array: %g MB, limit is set to %g\n",
-	      argv[0],p_array_size,P_MEM_LIMIT);exit(-1);
-    }
-    else{
-      if(verbose)
-	fprintf(stderr,"%s: using %6g MB for P array, limit is set to %g\n",
-		argv[0],p_array_size,P_MEM_LIMIT);
-    }
-    use_p_array=TRUE;
-    plgndr(y,nlat,p,lmax);
-  }else{
-    if(verbose){
-	fprintf(stderr,"%s: since P array with %6g MB is higher than limit of %g\n",
-		argv[0],p_array_size,P_MEM_LIMIT);
-	fprintf(stderr,"%s: resorting to (slow) method of individual Legendre functions\n",
-		argv[0]);
-    }
-    use_p_array=FALSE;
-    p = NULL;
-  }
-  if(calcder){// calculate derivatives
-    if(!use_p_array){
-      fprintf(stderr,"%s: attempting to calculate Legendre derivatives without P array\n",
-	      argv[0]);
-      fprintf(stderr,"%s: not implemented yet\n",argv[0]);
-      exit(-1);
-    }
-    if(verbose)
-      fprintf(stderr,"%s: constructing their derivatives....\n",argv[0]);
-    if((dptheta=(COMP_PRECISION *)calloc(lmsize*nlat,sizeof(COMP_PRECISION)))==NULL)
-      {fprintf(stderr,"memerror\n");exit(-1);}
-    else
-      if(verbose)
-	fprintf(stderr,"%s: using %6g MB for DPTHETA array\n",
-		argv[0],(float)lmsize*(float)sizeof(COMP_PRECISION)*(float)nlat/ONE_MEGABYTE);
-    /* 
-       create the dptheta array which will 
-       hold d_theta X_lm 
-    */
-    pdtheta_lgndr(y,nlat,p,dptheta,lmax,&dummy,FALSE);
-    /* 
-       overwrite P with d_phi X_lm which is 
-       m/sin(theta) X_lm WITH A AND B FLIPPED 
-       FOR SYNTHESIS 
-       
-    */
-    if(verbose)
-      fprintf(stderr,"%s: changing P and DPTHETA\n",argv[0]);
-     if(out_mode != GRADIENT){
-       /* 
-	  calculate derivatives plus 1/sqrt(l(l+1)) 
-	  factor for spheroidal/poloidal expansion 
-       */
-       for(j=0;j<nlat;j++){
-	 // sin(theta)
-	 sin_fac = sqrt((1.0+EPS_SMALL)-y[j]*y[j]);
-	 for(l=0;l<=lmax;l++){
-	   one_over_l_fac=((l==0)?(1.0):
-		       (1.0/sqrt((COMP_PRECISION)(l*(l+1)))));
-	   P(l,0,j) = 0.0; 
-	   DPTHETA(l,0,j) *= one_over_l_fac;
-	   for(m=1;m<=l;m++){
-	     // d Y_lm/d phi
-	     P(l,m,j)       *= (COMP_PRECISION)m;
-	     P(l,m,j)       /= sin_fac;
-	     // scaling for d Y_lm/d phi 
-	     // and d Y_lm/d theta
-	     P(l,m,j)       *= one_over_l_fac;
-	     DPTHETA(l,m,j) *= one_over_l_fac;
-	   }
-	 }
-       }
-     }else{
-       /* 
-	  need the derivatives for the calculation 
-	  of the gradient of a scalar field only, 
-	  hence do not include the 1/sqrt(l(l+1)) 
-	  factor in the Ylm terms
-       */
-       for(j=0;j<nlat;j++){
-	 sin_fac = sqrt((1.0+EPS_SMALL)-y[j]*y[j]);
-	 for(l=0;l<=lmax;l++){
-	   P(l,0,j) = 0.0; 
-	   for(m=1;m<=l;m++){
-	     P(l,m,j)       *= (COMP_PRECISION)m;
-	     P(l,m,j)       /= sin_fac;
-	   }
-	 }
-       }
-     }
-  }else{
-    dptheta = NULL;
-  }
-  if(sum_mode == SUM_OVER_L_AND_M){// sum up all contributions with loops
-    if( out_mode != TWO_GRDS ){
-      /* for non FFT and scalar field
-	 
-	 create R array with coefficients
-	 
-	 TP(l, m, theta, size) = A_{lm} * P_{lm}(theta)
-	 and
-	 UP(l, m, theta, size) = B_{lm} * P_{lm}(theta)
-	 
-	 for faster summing
-	 
-      */
-      rsize = nlat * rslmsize;
-      if(verbose)
-	fprintf(stderr,"%s: constructing R, S and trig. factors...\n",argv[0]);
-      
-      if((r=(COMP_PRECISION *)calloc(rsize,sizeof(COMP_PRECISION)))==NULL)
-	{fprintf(stderr,"memerror, rsize=%iMB\n",
-		 (int)(rsize*(COMP_PRECISION)sizeof(COMP_PRECISION)/
-		 ONE_MEGABYTE));exit(-1);}
-      else {
-	if(verbose)fprintf(stderr,"%s: allocated %10g MB for R\n",
-			   argv[0],(double)(rsize*sizeof(COMP_PRECISION)/ONE_MEGABYTE));}
-      if(use_p_array){ // Legendre in loopup table
-	for(l=0;l<=lmax;l++)
-	  for(m=0;m<=l;m++){
-	    if((fscanf(IN_FILE,TWO_DATA_FSCAN_FORMAT,&a,&b))!=2){
-	      fprintf(stderr,"%s: AB coefficient read error, l=%i m=%i\n",
-		      argv[0],l,m);exit(-1);}
-	    else{
-	      for(i=0;i<nlat;i++){
-		TP(l, m, i)= a * P(l, m, i);
-		UP(l, m, i)= b * P(l, m, i);
-	      }
-	    }
-	  }
-      }else{
-	for(l=0;l<=lmax;l++)
-	  for(m=0;m<=l;m++){
-	    if((fscanf(IN_FILE,TWO_DATA_FSCAN_FORMAT,&a,&b))!=2){
-	      fprintf(stderr,"%s: AB coefficient read error, l=%i m=%i\n",
-		      argv[0],l,m);exit(-1);}
-	    else{
-	      for(i=0;i<nlat;i++){
-		TP(l, m, i)= a * 
-		  (tmp=slgndr(l,m,y[i]));
-		UP(l, m, i)= b * tmp;
-	      }
-	    }
-	  }
-      }
-    }else{
-      r = NULL;
-    }
-    /* 
-       x coordinates 
-    */
-    if((x=(COMP_PRECISION *)calloc(nlon,sizeof(COMP_PRECISION)))==NULL)
-      {fprintf(stderr,"%s: memerror for x coordinates\n",argv[0]);exit(-1);};
-    for(phi=LONGITUDE2PHI(xmin),j=0,tmp=DEG2RAD(dx); 
-	j < nlon ; 
-	j++,phi += tmp){
-      x[j]=phi;
-    }
-    /* 
-       cos and sin factors for R l m  and S l m 
-    */
-    if((cosarr=(COMP_PRECISION *)calloc(nlon*lmax1,sizeof(COMP_PRECISION)))==NULL)
-      {fprintf(stderr,"memerror cosarr\n");exit(-1);};
-    if((sinarr=(COMP_PRECISION *)calloc(nlon*lmax1,sizeof(COMP_PRECISION)))==NULL)
-      {fprintf(stderr,"memerror sinarr\n");exit(-1);};
-    for(j=os1=0; j < nlon ;j++,os1+=lmax1){
-      *(cosarr+os1)=1.0;
-      *(sinarr+os1)=0.0;}
-    for(m=1;m<=lmax;m++){
-      for(j=os1=0; j < nlon ;j++,os1+=lmax1){
-	/* leave it like that, otherwise had 
-	   to care abut sign */
-	*(cosarr+ os1 + m)=
-	  cos(((COMP_PRECISION)m)*x[j]);
-	*(sinarr+ os1 + m)=
-	  sin(((COMP_PRECISION)m)*x[j]); 
-      }
-    }
-  }else{
-    cosarr = sinarr = r = NULL;
-  }
-  
-  switch(sum_mode){
-    /* 
-       
-       sum formula  
-       
-    */
-  case SUM_OVER_L_AND_M:{
-    switch(out_mode){
-    case ASCII_STDOUT:{/* ASCII lines output */
-      /* loop over all locations */
-      for(min=FLT_MAX,max=FLT_MIN,avg=0.0,theta=ymin,i=0;
-	  i<nlat;
-	  i++,theta+=dy){
-	for(j=os1=0;j<nlon;j++,os1+=lmax1){
-	  /* sum contributions from l */
-	  value=0.0;
-	  for(l=0;l<=lmax;l++){
-	    m=0;
-	    value  += TP(l, m, i)*  *(cosarr+os1+m);
-	    /* sum contributions from m */
-	    for(fac=0.0,m=1;m<=l;m++){
-	      fac  += TP(l, m, i)*  *(cosarr+os1+m);
-	      fac  += UP(l, m, i)*  *(sinarr+os1+m);
-	    }
-	    value += SQRT_TWO*fac;
-	  }
-	  fprintf(OUT_FILE,ASCII_DATA_FORMAT,value); 
-	  fprintf(OUT_FILE,"\n");
-	  if(value < min)
-	    min=value;
-	  if(value > max)
-	    max=value;
-	  avg += value;
-	}
-	if(verbose)
-	  fprintf(stderr,"%s: lat = %10g\r",argv[0],theta);
-      }
-      if(verbose)
-      	fprintf(stderr,"\n%s: min=%10g avg=%10g(avg*4pi=%10g) max=%10g\n",
-		argv[0],min,avg/((COMP_PRECISION)(nlon*nlat)),
-		avg/((COMP_PRECISION)(nlon*nlat))*2.0*TWOPI,max);
-      break;
-    }
-    case ONE_GRD:
-    case BINARY_STDOUT:{/* grdfile or binary block outputs */
-      /* sum formula */
-      if((gmtval=(GMT_PRECISION *)malloc(sizeof(GMT_PRECISION)*nlon*nlat))==NULL){
-	fprintf(stderr,"%s: memerror for gmtval \n",argv[0]);exit(-1);}
-      if(verbose)
-	fprintf(stderr,"%s: creating the data array for block output\n",argv[0]);
-      /* loop over all locations */
-      for(i=0,theta=ymin;i<nlat;i++,theta+=dy){
-	if(verbose)fprintf(stderr,"%s: %11g\r",argv[0],theta);
-	for(os1=j=0;j<nlon;j++,os1+=lmax1){
-	  /* sum contributions from l */
-	  value=0.0;
-	  for(l=0;l<=lmax;l++){
-	    m=0;
-	    value  += TP(l, m, i)*  *(cosarr+os1+m);
-	    /* sum contributions from m */
-	    for(fac=0.0,m=1;m<=l;m++){
-	      fac  += TP(l, m, i)*  *(cosarr+os1+m);
-	      fac  += UP(l, m, i)*  *(sinarr+os1+m);
-	    }
-	    value += SQRT_TWO*fac;
-	  }
-	  *(gmtval+(nlat-i-1)*nlon+j)=(GMT_PRECISION)value;
-	}
-      }
-      grid_output(out_mode,grdfilename,gmtval,nlon,nlat,
-		  xmin,xmax,ymin,ymax,dx,dy,
-		  argc,argv,lmax,verbose,&API);
-      break;
-    }
-    default:{
-      fprintf(stderr,"inconsistency, out_mode %i undefined for sum rule\n",
-	      out_mode);
-      exit(-1);
-      break;
-    }}
-    break;
-  }// end of sum over l and m
-  /* 
-     begin FFT for m 
+  thetamin = LATITUDE2THETA(ymin);
+  thetamax = LATITUDE2THETA(ymax);
+  if(nlat > 1)
+    dtheta = (thetamax-thetamin)/((COMP_PRECISION)(nlat-1));
+  else
+    dtheta = 0.0;
+  for(i=0;i < nlat;i++)
+    y[i] = cos(thetamin + (COMP_PRECISION)i*dtheta);
+  /*
+     read the coefficients
   */
-  case FFT_SUM:{
-    // add one for wrapping phi around (0...360)
-    nlon1=nlon+wrap_around;
-    nnt2=nn*2;
-    nnt4=nnt2*2;
-    //
-    switch(out_mode){
-    case ASCII_STDOUT:{/* ASCII line output */
-      /* 
-	 read the coefficients 
-      */
-      if((ap=(COMP_PRECISION *)malloc(nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL ||
-	 (bp=(COMP_PRECISION *)malloc(nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL){
-	fprintf(stderr,"%s: A B memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); exit(-1);}
-      read_ab(ap,bp,lmax, argv[0],IN_FILE,nr_of_coeff_sets,lmsize,verbose);
-      // FFT array
-      if((tmparr=(COMP_PRECISION *)malloc(nnt4*sizeof(COMP_PRECISION)))==NULL)
-	{fprintf(stderr,"\nmemerror %i\n\n",(int)(nnt4*sizeof(COMP_PRECISION)));exit(-1);}
-      /* function values along phi */
-      if((phival=(COMP_PRECISION *)malloc(nlon1*sizeof(COMP_PRECISION)))==NULL)
-	{fprintf(stderr,"\nmemerror phival one line %i\n\n",
-		 (int)(nlon1*sizeof(COMP_PRECISION)));exit(-1);}
-      for(min=FLT_MAX,max=FLT_MIN,avg=0.0,theta=ymin,i=0;
-	  i<nlat;
-	  i++,theta+=dy){ /* loop over all latitudes */
-	if(verbose)
-	  fprintf(stderr,"%s: Using FFT line by line, lat=%11g   \r",
-		  argv[0],theta);
-	for(j=0;j<nlon1;j++)
-	  phival[j]= 0.0;
-	if(use_p_array){
-	  for(l=0;l<=lmax;l++){ /* sum up all contributions from different ls */
-	    /* 
-	       initialize array for FFT 
-	       first, constant m=0 term
-	    */
-	    /* m=0 */
-	    *(tmparr) =  *(tmparr+nnt4-1) = AP(l, 0) * P(l, 0, i); 
-	    /* now higher frequencies, m != 0 */
-	    for(m=1,m2=2;m<=l;m++,m2+=2){
-	      tmp = FOURIER_FACTOR *  P(l, m, i);
-	      *(tmparr+m2  ) = AP(l, m) * tmp; 
-	      *(tmparr+m2+1) = BP(l, m) * tmp;
-	      /* complex conjugates */
-	      *(tmparr+nnt4-m2  ) =   *(tmparr+m2  );
-	      *(tmparr+nnt4-m2+1) = - *(tmparr+m2+1);
-	    }
-	    /* set the higher frequencies to zero (have to do that each time
-	       since the array is overwritten by the inverse FFT with function 
-	       values*/
-	    for(m2=2*l+2;m2<=nnt2;m2+=2){
-	      *(tmparr+m2  )=0.0;
-	      *(tmparr+m2+1)=0.0;
-	      *(tmparr+nnt4-m2  )=0.0;
-	      *(tmparr+nnt4-m2+1)= 0.0;
-	    }
-	    /* do inverse FFT  to get function values at different phis */
-	    dfour1(tmparr-1,(FFT_CAST)(nnt2),-1); 
-	    /* assign these to the phival array for all l contributions */
-	    for(j=0;j<nlon;j++){
-	      phival[j] += *(tmparr+j*2);
-	    }
-	  }// end l loop
-	}else{/* have to calculate Plmi */
-	  for(l=0;l<=lmax;l++){ // 
-	    *(tmparr) =  *(tmparr+nnt4-1) = AP(l, 0) * slgndr(l,0,y[i]); 
-	    for(m=1,m2=2;m<=l;m++,m2+=2){
-	      tmp = FOURIER_FACTOR *  slgndr(l,m,y[i]);
-	      *(tmparr+m2  ) = AP(l, m) * tmp; 
-	      *(tmparr+m2+1) = BP(l, m) * tmp;
-	      *(tmparr+nnt4-m2  ) =   *(tmparr+m2  );
-	      *(tmparr+nnt4-m2+1) = - *(tmparr+m2+1);
-	    }
-	    for(m2=2*l+2;m2<=nnt2;m2+=2)
-	      *(tmparr+m2  )=  *(tmparr+m2+1)= 
-		*(tmparr+nnt4-m2  )=  *(tmparr+nnt4-m2+1)= 0.0;
-	    dfour1(tmparr-1,(FFT_CAST)(nnt2),-1); 
-	    for(j=0;j<nlon;j++) 
-	      phival[j] += *(tmparr+j*2);
-	  }
-	}
-	// add end node
-	if(wrap_around)
-	  phival[nlon] = phival[0];
-	/* print row  */
-	for(j=0;j<nlon1;j++){
-	  fprintf(OUT_FILE,ASCII_DATA_FORMAT,phival[j]);
-	  fprintf(OUT_FILE,"\n");
-	  if(phival[j] < min)
-	    min= phival[j];
-	  if(phival[j] > max)
-	    max= phival[j];
-	  avg += phival[j];
-	}
-	
-      }// end latitude (y) loop
-      free(tmparr);free(phival);
-      if(verbose){
-	fprintf(stderr,"\n%s: min= %10g avg= %10g (avg*4pi=%10g) max= %10g\n",
-		argv[0],min,avg/((COMP_PRECISION)(nlon1*nlat)),
-		avg/((COMP_PRECISION)(nlon*nlat))*TWOPI*2.0,max);
-      }
-      break;
-    }// end ASCII stdout
-    case ONE_GRD:;
-    case BINARY_STDOUT:{
-      /* 
-	 grdfile or binary 
-	 block outputs with FFT 
-      */
-      /* read the coefficients */
-      if((ap=(COMP_PRECISION *)malloc((size_t)nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL ||
-	 (bp=(COMP_PRECISION *)malloc((size_t)nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL){
-	fprintf(stderr,"%s: A B memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); exit(-1);}
-      read_ab(ap,bp,lmax, argv[0],IN_FILE,nr_of_coeff_sets,lmsize,verbose);
-      // FFT array
-      if((tmparr=(COMP_PRECISION *)malloc(nnt4*sizeof(COMP_PRECISION)))==NULL)
-	{fprintf(stderr,"\nmemerror %i tmparr\n\n",
-		 (int)(nnt4*sizeof(COMP_PRECISION)));exit(-1);}
-      /* function values along phi and theta */
-      if((gmtval=(GMT_PRECISION *)calloc((size_t)nr_of_coeff_sets*nlon1*nlat,sizeof(GMT_PRECISION)))==NULL)
-	{fprintf(stderr,"\nmemerror gmtval %i\n\n",
-		 (int)(nr_of_coeff_sets*nlon1*nlat*sizeof(GMT_PRECISION)));exit(-1);}
-      for(theta=ymin,
-	    i=0;i<nlat;i++,
-	    theta+=dy){ /* loop over all latitudes, y[i] */
-	if(verbose)
-	  fprintf(stderr,"%s: using FFT block method, lat= %11g\r",
-		  argv[0],theta);
-	if(use_p_array){
-	  for(l=0;l<=lmax;l++){ 
-	    /* sum up all contributions from different ls */
-	    /* initialize array for FFT 
-	       first, constant m=0 term
-	    */ 
-	    /*  m=0 */
-	    *(tmparr) =  *(tmparr+nnt4-1) = AP(l, 0) * P(l, 0, i); 
-	    /* now higher frequencies, m != 0 */
-	    for(m=1,m2=2;m<=l;m++,m2+=2){
-	      tmp =  FOURIER_FACTOR * P(l, m, i);
-	      *(tmparr+m2  ) = AP(l, m) * tmp;
-	      *(tmparr+m2+1) = BP(l, m) * tmp;
-	      /* complex conjugates */
-	      *(tmparr+nnt4-m2  ) =   *(tmparr+m2  );
-	      *(tmparr+nnt4-m2+1) = - *(tmparr+m2+1);
-	    }
-	    /* set the higher frequencies to zero (have to do that each time
-	       since the array is overwritten by the inverse FFT with function 
-	       values*/
-	    for(m2=2*l+2;m2<=nnt2;m2+=2)
-	      *(tmparr+m2  )=  *(tmparr+m2+1)= 
-		*(tmparr+nnt4-m2  )=  *(tmparr+nnt4-m2+1)= 0.0;
-	    /* do inverse FFT  to get function values at different phis */
-	    dfour1(tmparr-1,(FFT_CAST)(nnt2),-1); 
-	    /* assign these to the gmtval array for all l contributions */
-	    for(os1=(nlat-i-1)*nlon1,j=0;j<nlon;j++) 
-	      *(gmtval+os1+j) += (GMT_PRECISION) *(tmparr+j*2);
-	    if(wrap_around)
-	      *(gmtval+os1+nlon) += (GMT_PRECISION) *(tmparr);
-	  }// end l loop
-	}else{
-	  for(l=0;l<=lmax;l++){ 
-	    *(tmparr) =  *(tmparr+nnt4-1) = AP(l, 0) * slgndr(l,0,y[i]); 
-	    for(m=1,m2=2;m<=l;m++,m2+=2){
-	      tmp =  FOURIER_FACTOR * slgndr(l,m,y[i]);
-	      *(tmparr+m2  ) = AP(l, m) * tmp;
-	      *(tmparr+m2+1) = BP(l, m) * tmp;
-	      *(tmparr+nnt4-m2  ) =   *(tmparr+m2  );
-	      *(tmparr+nnt4-m2+1) = - *(tmparr+m2+1);
-	    }
-	    for(m2=2*l+2;m2<=nnt2;m2+=2)
-	      *(tmparr+m2  )=  *(tmparr+m2+1)= 
-		*(tmparr+nnt4-m2  )=  *(tmparr+nnt4-m2+1)= 0.0;
-	    dfour1(tmparr-1,(FFT_CAST)(nnt2),-1); 
-	    for(os1=(nlat-i-1)*nlon1,j2=j=0;j<nlon;j++,j2+=2) 
-	      *(gmtval+os1+j) += (GMT_PRECISION) *(tmparr+j2);
-	    if(wrap_around)
-	      *(gmtval+os1+nlon) += (GMT_PRECISION) *(tmparr);
-	  }
-	}
-      }// end theta loop
-      if(verbose)
-	fprintf(stderr,"\n");
-      free(tmparr);free(ap);free(bp);
-      grid_output(out_mode,grdfilename,gmtval,nlon1,nlat,xmin,xmax+wrap_around*dx,
-		  ymin,ymax,dx,dy,argc,argv,lmax,verbose,&API);
-      free(gmtval);
-      break;
-    }// end binary stdout and one_grd
-    /* 
-       grdfile with FFT for vectors 
-    */
-    case TWO_GRDS:{
-      /* read the coefficients, first set is polodial, second toroidal */
-      if((ap=(COMP_PRECISION *)malloc(nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL ||
-	 (bp=(COMP_PRECISION *)malloc(nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL){
-	fprintf(stderr,"%s: A B memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); exit(-1);}
-      read_ab(ap,bp,lmax, argv[0],IN_FILE,nr_of_coeff_sets,lmsize,verbose);
-      if((tmparr=(COMP_PRECISION *)malloc(nnt4*sizeof(COMP_PRECISION)))==NULL)
-	{fprintf(stderr,"\nmemerror %i\n\n",(int)(nnt4*sizeof(COMP_PRECISION)));exit(-1);}
-      /* 
-	 function values along phi and theta
-	 the first set will hold v_x, the second v_y
-       */
-      if((gmtval=(GMT_PRECISION *)calloc(nr_of_coeff_sets*nlon1*nlat,sizeof(GMT_PRECISION)))==NULL)
-	{fprintf(stderr,"\nmemerror %i\n\n",(int)(nr_of_coeff_sets*nlon1*nlat*sizeof(GMT_PRECISION)));exit(-1);}
-      if(verbose)
-	fprintf(stderr,"%s: using Dahlen and Tromp  convention\n",argv[0]);
-      for(theta=ymin,i=0;i<nlat;i++,theta+=dy){ // begin y loop
-	if(verbose)
-	  fprintf(stderr,"%s: using FFT block method for velocities, lat=%11g\r",
-		  argv[0],theta);
-	for(l=0;l<=lmax;l++){ /* l loop */
-	  /* 
-	     (mind: the 1/sqrt(l(l+1)) factor is already included in the derivatives)
-
-	     u_phi = -(BP DPHI + AT DPTHETA) cos m phi + ( -AP DPHI + BT DPTHETA) sin m phi
-	  */
-	  //m=0;
-	  *(tmparr) =  *(tmparr+nnt4-1) = -AT(l,0) * DPTHETA(l,0,i); 
-	  for(m=1,m2=2;m<=l;m++,m2+=2){
-	    tmp = FOURIER_FACTOR * P(l, m, i);
-	    *(tmparr+    m2  ) =    ( BP(l,m) * P(l,m,i) - AT(l,m) * DPTHETA(l,m,i))*FOURIER_FACTOR; /* cosine part */
-	    *(tmparr+    m2+1) =    (-AP(l,m) * P(l,m,i) - BT(l,m) * DPTHETA(l,m,i))*FOURIER_FACTOR; /* sine part */
-	    *(tmparr+nnt4-m2  ) =   *(tmparr+m2  );
-	    *(tmparr+nnt4-m2+1) = - *(tmparr+m2+1);
-	  }
-	  for(m2=2*l+2;m2<=nnt2;m2+=2)
-	    *(tmparr+m2  )=  *(tmparr+m2+1)= 
-	      *(tmparr+nnt4-m2  )=  *(tmparr+nnt4-m2+1)= 0.0;
-	  dfour1(tmparr-1,(FFT_CAST)(nnt2),-1); 
-	  for(os1=(nlat-i-1)*nlon1,j=0,j2=0;j<nlon;j++,j2+=2) 
-	    *(gmtval+os1+j) += (GMT_PRECISION) *(tmparr+j2);
-	  if(wrap_around)
-	    *(gmtval+os1+nlon) += (GMT_PRECISION) *(tmparr);
-	  /* 
-	     u_theta = (AP DPTHETA - BT P ) cos (m phi) - (BP DPTHETA + AT P) sin ( m phi )
-	  */
-	  //m=0;
-	  *(tmparr) =  *(tmparr+nnt4-1) = AP(l,0) * DPTHETA(l,0,i); 
-	  for(m=1,m2=2;m<=l;m++,m2+=2){
-	    *(tmparr+    m2  ) =   (AP(l,m) * DPTHETA(l,m,i) + BT(l,m) * P(l,m,i)) *  FOURIER_FACTOR;/* cosine part */
-	    *(tmparr+    m2+1) =   (BP(l,m) * DPTHETA(l,m,i) - AT(l,m) * P(l,m,i)) *  FOURIER_FACTOR;/* sine part */
-	    *(tmparr+nnt4-m2  ) =   *(tmparr+m2  );
-	    *(tmparr+nnt4-m2+1) = - *(tmparr+m2+1);
-	  }
-	  for(m2=2*l+2;m2<=nnt2;m2+=2)
-	    *(tmparr+m2  )=  *(tmparr+m2+1)= 
-	      *(tmparr+nnt4-m2  )=  *(tmparr+nnt4-m2+1)= 0.0;
-	  dfour1(tmparr-1,(FFT_CAST)(nnt2),-1); 
-	  for(os1=(nlon1*nlat)+(nlat-i-1)*nlon1,j=j2=0;j<nlon;j++,j2+=2) 
-	    *(gmtval+os1+j) += (GMT_PRECISION) *(tmparr+j2);
-	  if(wrap_around)
-	    *(gmtval+os1+nlon) += (GMT_PRECISION) *(tmparr);
-	}
-      }
-      if(verbose)fprintf(stderr,"\n");
-      if((nr_of_coeff_sets != 2)&&(out_mode != GRADIENT)){
-	fprintf(stderr,"%s: output mode inconsistency\n",argv[0]);
-	exit(-1);
-      }
-      free(tmparr);free(ap);free(bp);
-      my_gmt_write_grd(gmtval, verbose, argc,argv,
-		       FIRST_VEL_OUT, nlon1,nlat, 
-		       xmin, xmax+dx*wrap_around,
-		       ymin, ymax, dx,  dy,&API);
-      my_gmt_write_grd((gmtval+nlon1*nlat), verbose, argc,argv,
-		       SECOND_VEL_OUT, nlon1,nlat, xmin, 
-		       xmax+dx*wrap_around,
-		       ymin, ymax, dx,  dy,&API);
-      free(gmtval);
-      break;
-    }// end vector field out
-    /* 
-       calculate the gradient of the expanded field
-       and write binary to two grid files 
-    */
-    case GRADIENT:{
-      /* read the coefficients */
-      if((ap=(COMP_PRECISION *)malloc(nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL ||
-	 (bp=(COMP_PRECISION *)malloc(nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL){
-	fprintf(stderr,"%s: A B memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize); exit(-1);}
-      read_ab(ap,bp,lmax, argv[0],IN_FILE,nr_of_coeff_sets,lmsize,verbose);
-      if((tmparr=(COMP_PRECISION *)malloc((int)nnt4*sizeof(COMP_PRECISION)))==NULL)
-	{fprintf(stderr,"\nmemerror %i\n\n",(int)(nnt4*sizeof(COMP_PRECISION)));exit(-1);}
-      /* 
-	 function values along phi and theta, two arrays for 1/sin(t) d/dp and d/dt
-      */
-      if((gmtval=(GMT_PRECISION *)calloc(2*nlon1*nlat,sizeof(GMT_PRECISION)))==NULL)
-	{fprintf(stderr,"\nmemerror %i\n\n",(int)(2*nlon1*nlat*sizeof(GMT_PRECISION)));exit(-1);}
-      for(theta=ymin,i=0;i<nlat;i++,theta+=dy){ 
-	if(verbose)
-	  fprintf(stderr,"%s: using FFT block method for gradients, lat= %11g\r",
-		  argv[0],theta);
-	for(l=0;l<=lmax;l++){ /* l loop */
-	  /* 
-	     grad_phi f = 1/sin(t) df/d_phi = 
-	     
-	     -BP DPHI cos m phi +  -AP DPHI  sin m phi
-
-	  */
-	  //m=0;
-	  *(tmparr) =  *(tmparr+nnt4-1) = 0.0; 
-	  for(m=1,m2=2;m<=l;m++,m2+=2){
-	    tmp = FOURIER_FACTOR * P(l, m, i);
-	    *(tmparr+    m2  ) =    BP(l,m) * P(l,m,i) * FOURIER_FACTOR; /* cosine part */
-	    *(tmparr+    m2+1) =   -AP(l,m) * P(l,m,i) * FOURIER_FACTOR; /* sine part */
-	    *(tmparr+nnt4-m2  ) =   *(tmparr+m2  );
-	    *(tmparr+nnt4-m2+1) = - *(tmparr+m2+1);
-	  }
-	  for(m2=2*l+2;m2<=nnt2;m2+=2)
-	    *(tmparr+m2  )=  *(tmparr+m2+1)= 
-	      *(tmparr+nnt4-m2  )=  *(tmparr+nnt4-m2+1)= 0.0;
-	  dfour1(tmparr-1,(FFT_CAST)(nnt2),-1); 
-	  for(os1=(nlat-i-1)*nlon1,j=j2=0;j<nlon;j++,j2+=2) 
-	    *(gmtval+os1+j) += (GMT_PRECISION) *(tmparr+j2);
-	  if(wrap_around)
-	    *(gmtval+os1+nlon) += (GMT_PRECISION) *(tmparr);
-	  /* 
-	     grad_theta f  = df/d_theta = 
-	     AP DPTHETA cos (m phi) - BP DPTHETA  sin ( m phi )
-	  */
-	  //m=0;
-	  *(tmparr) =  *(tmparr+nnt4-1) = AP(l,0) * DPTHETA(l,0,i); 
-	  for(m=1,m2=2;m<=l;m++,m2+=2){
-	    *(tmparr+    m2  ) =   AP(l,m) * DPTHETA(l,m,i) *  FOURIER_FACTOR;/* cosine part */
-	    *(tmparr+    m2+1) =   BP(l,m) * DPTHETA(l,m,i) *  FOURIER_FACTOR;/* sine part */
-	    *(tmparr+nnt4-m2  ) =   *(tmparr+m2  );
-	    *(tmparr+nnt4-m2+1) = - *(tmparr+m2+1);
-	  }
-	  for(m2=2*l+2;m2<=nnt2;m2+=2)
-	    *(tmparr+m2  )=  *(tmparr+m2+1)= 
-	      *(tmparr+nnt4-m2  )=  *(tmparr+nnt4-m2+1)= 0.0;
-	  dfour1(tmparr-1,(FFT_CAST)(nnt2),-1); 
-	  for(os1=nlon1*nlat+(nlat-i-1)*nlon1,j=j2=0;j<nlon;j++,j2+=2) 
-	    *(gmtval+os1+j) += (GMT_PRECISION) *(tmparr+j2);
-	  if(wrap_around)
-	    *(gmtval+os1+nlon) += (GMT_PRECISION) *(tmparr);
-	}
-      }
-      if(verbose)fprintf(stderr,"\n");
-      if((nr_of_coeff_sets != 2)&&(out_mode != GRADIENT)){
-	fprintf(stderr,"%s: output mode inconsistency in gradient\n",argv[0]);
-	exit(-1);
-      }
-      free(tmparr);free(ap);free(bp);
-      my_gmt_write_grd(gmtval, verbose, argc,argv,
-		       FIRST_VEL_OUT, nlon1,nlat, 
-		       xmin, xmax+dx*wrap_around,
-		       ymin, ymax, dx,  dy,&API);
-      my_gmt_write_grd((gmtval+nlon1*nlat), verbose,
-		       argc,argv,
-		       SECOND_VEL_OUT, nlon1,nlat, 
-		       xmin, xmax+dx*wrap_around,
-		       ymin, ymax, dx,  dy,&API);
-      free(gmtval);
-      break;
-    }
-    default:{
-      fprintf(stderr,"inconsistency, out_mode %i undefined \n",out_mode);
-      exit(-1);
-      break;
-    }
-    }
-    break;
+  if((ap=(COMP_PRECISION *)malloc((size_t)nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL ||
+     (bp=(COMP_PRECISION *)malloc((size_t)nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL){
+    fprintf(stderr,"%s: A B memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+    exit(-1);
   }
-  default:{
-    fprintf(stderr,"inconsistency, sum_mode %i undefined \n",sum_mode);
+  read_ab(ap,bp,lmax,argv[0],IN_FILE,nr_of_coeff_sets,lmsize,verbose);
+  /*
+     work space for one latitude ring: Legendre functions,
+     derivatives, Fourier coefficients and function values
+  */
+  nout = (calcder)?(2):(1);	/* number of output fields */
+  nlon1 = nlon + wrap_around;	/* repeat phi = 0 at 360 for FFT */
+  if(((p=(COMP_PRECISION *)malloc(lmsize*sizeof(COMP_PRECISION)))==NULL)||
+     ((dptheta=(COMP_PRECISION *)malloc(lmsize*sizeof(COMP_PRECISION)))==NULL)||
+     ((cf=(COMP_PRECISION *)malloc(nout*lmax1*sizeof(COMP_PRECISION)))==NULL)||
+     ((sf=(COMP_PRECISION *)malloc(nout*lmax1*sizeof(COMP_PRECISION)))==NULL)||
+     ((row=(COMP_PRECISION *)malloc(nlon1*sizeof(COMP_PRECISION)))==NULL))
+    MEMERROR;
+  cosarr = sinarr = tmparr = bfft = wa = wj = NULL;
+  nfft = 0;
+  use_chirp = ((sum_mode == SUM_OVER_L_AND_M) && (lmax >= SHSYN_CHIRP_MIN_L))?(TRUE):(FALSE);
+  if(use_chirp){
+    /* 
+       sum along latitude rings for arbitrary longitude spacing with
+       the chirp-z algorithm, O((nlon+lmax) log(nlon+lmax))
+    */
+    chirp_setup(lmax,nlon,LONGITUDE2PHI(xmin),DEG2RAD(dx),&nfft,&bfft,&wa,&wj);
+    if((tmparr=(COMP_PRECISION *)malloc(2*nfft*sizeof(COMP_PRECISION)))==NULL)
+      MEMERROR;
+    if(verbose)
+      fprintf(stderr,"%s: chirp-z summation along rings, FFT length %i\n",argv[0],nfft);
+  }else if(sum_mode == SUM_OVER_L_AND_M){
+    /* 
+       cos(m phi) and sin(m phi) for direct summation, O(nlon lmax)
+    */
+    if(((cosarr=(COMP_PRECISION *)malloc((size_t)nlon*lmax1*sizeof(COMP_PRECISION)))==NULL)||
+       ((sinarr=(COMP_PRECISION *)malloc((size_t)nlon*lmax1*sizeof(COMP_PRECISION)))==NULL))
+      MEMERROR;
+    for(j=0;j < nlon;j++){
+      phi = LONGITUDE2PHI(xmin) + (COMP_PRECISION)j * DEG2RAD(dx);
+      os1 = j*lmax1;
+      for(m=0;m <= lmax;m++){
+	cosarr[os1+m] = cos((COMP_PRECISION)m*phi);
+	sinarr[os1+m] = sin((COMP_PRECISION)m*phi);
+      }
+    }
+  }else{
+    /* FFT, nlon = 2 nn complex points */
+    if((tmparr=(COMP_PRECISION *)malloc(2*nlon*sizeof(COMP_PRECISION)))==NULL)
+      MEMERROR;
+  }
+  if(out_mode == ASCII_STDOUT){
+    gmtval = NULL;
+  }else{
+    if((gmtval=(GMT_PRECISION *)calloc((size_t)nout*nlon1*nlat,sizeof(GMT_PRECISION)))==NULL){
+      fprintf(stderr,"%s: memerror for gmtval\n",argv[0]);
+      exit(-1);
+    }
+  }
+  /* 
+     loop over latitudes
+  */
+  min = FLT_MAX;
+  max = -FLT_MAX;
+  avg = 0.0;
+  for(i=0;i < nlat;i++){
+    if(verbose)
+      fprintf(stderr,"%s: lat = %11g\r",argv[0],ymin+(COMP_PRECISION)i*dy);
+    plgndr((y+i),1,p,lmax);
+    ring_synthesis_coeff(out_mode,lmax,y[i],ap,bp,lmsize,p,dptheta,cf,sf);
+    for(k=0;k < nout;k++){
+      if(use_chirp)
+	ring_evaluate_chirp((cf+k*lmax1),(sf+k*lmax1),lmax,nlon,nfft,bfft,wa,wj,tmparr,row);
+      else if(sum_mode == SUM_OVER_L_AND_M)
+	ring_evaluate_sum((cf+k*lmax1),(sf+k*lmax1),lmax,nlon,cosarr,sinarr,row);
+      else
+	ring_evaluate_fft((cf+k*lmax1),(sf+k*lmax1),lmax,nlon,tmparr,row);
+      if(wrap_around)
+	row[nlon] = row[0];
+      if(k == 0){		/* statistics for first field */
+	for(j=0;j < nlon1;j++){
+	  if(row[j] < min)
+	    min = row[j];
+	  if(row[j] > max)
+	    max = row[j];
+	  avg += row[j];
+	}
+      }
+      if(out_mode == ASCII_STDOUT){
+	/* lines from south to north, west to east */
+	for(j=0;j < nlon1;j++){
+	  fprintf(OUT_FILE,ASCII_DATA_FORMAT,row[j]);
+	  fprintf(OUT_FILE,"\n");
+	}
+      }else{
+	/* grids are stored from north to south */
+	os1 = k*nlon1*nlat + (nlat-i-1)*nlon1;
+	for(j=0;j < nlon1;j++)
+	  gmtval[os1+j] = (GMT_PRECISION)row[j];
+      }
+    }
+  }
+  if(verbose){
+    fprintf(stderr,"\n%s: min= %10g avg= %10g max= %10g\n",
+	    argv[0],min,avg/((COMP_PRECISION)(nlon1*nlat)),max);
+  }
+  /*
+     output
+  */
+  switch(out_mode){
+  case ASCII_STDOUT:
+    break;
+  case ONE_GRD:
+  case BINARY_STDOUT:
+    grid_output(out_mode,grdfilename,gmtval,nlon1,nlat,xmin,xmax+wrap_around*dx,
+		ymin,ymax,dx,dy,argc,argv,lmax,verbose,&API);
+    break;
+  case TWO_GRDS:
+  case GRADIENT:
+    my_gmt_write_grd(gmtval, verbose, argc,argv,
+		     FIRST_VEL_OUT, nlon1,nlat,
+		     xmin, xmax+dx*wrap_around,
+		     ymin, ymax, dx,  dy,&API);
+    my_gmt_write_grd((gmtval+nlon1*nlat), verbose, argc,argv,
+		     SECOND_VEL_OUT, nlon1,nlat,
+		     xmin, xmax+dx*wrap_around,
+		     ymin, ymax, dx,  dy,&API);
+    break;
+  default:
+    fprintf(stderr,"inconsistency, out_mode %i undefined \n",out_mode);
     exit(-1);
     break;
   }
+  free(y);
+  free(ap);
+  free(bp);
+  free(p);
+  free(dptheta);
+  free(cf);
+  free(sf);
+  free(row);
+  if(cosarr){
+    free(cosarr);
+    free(sinarr);
   }
-  
+  if(tmparr)
+    free(tmparr);
+  if(use_chirp){
+    free(bfft);
+    free(wa);
+    free(wj);
+  }
+  if(gmtval)
+    free(gmtval);
   if(verbose)
     fprintf(stderr,"%s: Done.\n",argv[0]);
   if(grd_out){
@@ -932,11 +443,13 @@ void phelp(char *name)
   fprintf(stderr,"\t%s was compiled with %s precision.\n",name,COMPILE_PREC);
   fprintf(stderr,"\tArguments have to be given in the order indicated above.\n");
   fprintf(stderr,"\tdinc:     increment in longitudinal and latitudinal direction\n");
-  fprintf(stderr,"\t          (nlon and nlat will be reset if the FFT mode is chosen)\n");     
-  fprintf(stderr,"\tsum_mode: %i      for sum over l and m\n",
+  fprintf(stderr,"\tsum_mode: %i      sum over l, then over m along each latitude, output on the\n",
 	  SUM_OVER_L_AND_M);
-  fprintf(stderr,"\t          %i      for sum over l and inverse FFT for m\n",
+  fprintf(stderr,"\t                 requested grid (chirp-z FFT for l_max >= %i, direct sum below)\n",
+	  SHSYN_CHIRP_MIN_L);
+  fprintf(stderr,"\t          %i      sum over l, then radix-2 inverse FFT for m; global output only,\n",
 	  FFT_SUM);
+  fprintf(stderr,"\t                 nlon and nlat are reset to powers of two, i.e. dinc is changed\n");
   fprintf(stderr,"\tout_mode: %i      for ASCII output in one column\n",
 	  ASCII_STDOUT);
   fprintf(stderr,"\t                 bottom to top slow, left to right fast index\n");
@@ -961,7 +474,9 @@ void phelp(char *name)
   fprintf(stderr,"\t          This scheme implies that you can not create grid files with\n");
   fprintf(stderr,"\t          names of %i.grd, %i.grd, %i.grd, or %i.grd.\n",
 	  ASCII_STDOUT,BINARY_STDOUT,TWO_GRDS,GRADIENT);
-  fprintf(stderr,"\txmin...:  range for expansion in geographical coordinates\n");
+  fprintf(stderr,"\t          out_modes %i and %i work with both sum modes\n",TWO_GRDS,GRADIENT);
+  fprintf(stderr,"\txmin...:  range for expansion in geographical coordinates, the upper\n");
+  fprintf(stderr,"\t          bounds are adjusted to xmin + n dinc\n");
   fprintf(stderr,"\tdinxy:    increment in y direction, if not set equal to increment in x\n");
   fprintf(stderr,"\n");
 }
@@ -1027,5 +542,259 @@ void check_out_mode(char *argument, int *out_mode,char *grdfilename)
   else{
     sprintf(grdfilename,"%s.grd",argument);
     *out_mode=1;
+  }
+}
+
+/*
+
+  Fourier coefficients of the synthesized field along one latitude
+  ring at cos(theta) = y, such that
+
+  f(phi) = c[0] + sum_{m=1}^{lmax} ( c[m] cos(m phi) + s[m] sin(m phi) )
+
+  scalar output: one field in c[0...lmax], s[0...lmax]
+
+  vectors (out_mode TWO_GRDS, poloidal coefficients in ap, bp and
+  toroidal in ap+lmsize, bp+lmsize) or gradient (GRADIENT): the
+  phi component in c[0...lmax] and the theta component in
+  c[lmax+1...2*lmax+1], same for s
+
+  p has to hold the Legendre functions X_lm at y, dptheta is work
+  space for the theta derivatives
+
+  at the poles, the m/sin(theta) X_lm and d_theta X_lm limits are
+  only non-zero for m = 1, where, from Dahlen and Tromp (B.120),
+  d_theta X_l1 = -1/2 sqrt(l(l+1)) X_l0, and X_l1/sin(theta) -> +/-
+  d_theta X_l1 at the north/south pole
+
+*/
+#define SHSYN_POLE_EPS 1e-10
+void ring_synthesis_coeff(int out_mode, int lmax, COMP_PRECISION y,
+			  COMP_PRECISION *ap, COMP_PRECISION *bp, int lmsize,
+			  COMP_PRECISION *p, COMP_PRECISION *dptheta,
+			  COMP_PRECISION *c, COMP_PRECISION *s)
+{
+  int l,m,ip,lmax1,k,nout,at_pole;
+  COMP_PRECISION sint,pole_sign,pm,dpt,dpt1,kfac,*at,*bt;
+  lmax1 = lmax + 1;
+  if((out_mode == TWO_GRDS) || (out_mode == GRADIENT))
+    nout = 2;
+  else
+    nout = 1;
+  for(k=0;k < nout*lmax1;k++){
+    c[k] = 0.0;
+    s[k] = 0.0;
+  }
+  if(nout == 1){
+    /* scalar */
+    for(l=0;l <= lmax;l++){
+      for(m=0;m <= l;m++){
+	ip = POSLM(l,m);
+	c[m] += ap[ip] * p[ip];
+	s[m] += bp[ip] * p[ip];
+      }
+    }
+  }else{
+    at = ap + lmsize;		/* toroidal, only used for TWO_GRDS */
+    bt = bp + lmsize;
+    sint = sqrt(fabs((1.0-y)*(1.0+y)));
+    at_pole = (sint < SHSYN_POLE_EPS)?(TRUE):(FALSE);
+    pole_sign = (y > 0)?(1.0):(-1.0);
+    if(!at_pole)
+      pdtheta_lgndr(&y,1,p,dptheta,lmax,NULL,FALSE);
+    for(l=1;l <= lmax;l++){	/* no l = 0 contribution */
+      if(out_mode == TWO_GRDS)	/* 1/sqrt(l(l+1)) for vector harmonics */
+	kfac = 1.0/sqrt((COMP_PRECISION)l*(COMP_PRECISION)(l+1));
+      else
+	kfac = 1.0;
+      dpt1 = -0.5*sqrt((COMP_PRECISION)l*(COMP_PRECISION)(l+1)) * p[POSLM(l,0)];
+      for(m=0;m <= l;m++){
+	ip = POSLM(l,m);
+	if(!at_pole){
+	  pm  = (COMP_PRECISION)m * p[ip]/sint; /* 1/sin(theta) d_phi */
+	  dpt = dptheta[ip];			/* d_theta */
+	}else{
+	  if(m == 1){
+	    dpt = dpt1;
+	    pm  = pole_sign * dpt1;
+	  }else{
+	    dpt = 0.0;
+	    pm  = 0.0;
+	  }
+	}
+	pm  *= kfac;
+	dpt *= kfac;
+	if(out_mode == TWO_GRDS){
+	  /*
+	     u_phi   = (BP P_m - AT D) cos + (-AP P_m - BT D) sin
+	     u_theta = (AP D + BT P_m) cos + ( BP D - AT P_m) sin
+	  */
+	  c[m]       +=  bp[ip]*pm  - at[ip]*dpt;
+	  s[m]       += -ap[ip]*pm  - bt[ip]*dpt;
+	  c[lmax1+m] +=  ap[ip]*dpt + bt[ip]*pm;
+	  s[lmax1+m] +=  bp[ip]*dpt - at[ip]*pm;
+	}else{
+	  /*
+	     1/sin(theta) d_phi f = BP P_m cos - AP P_m sin
+	     d_theta f            = AP D cos   + BP D sin
+	  */
+	  c[m]       +=  bp[ip]*pm;
+	  s[m]       += -ap[ip]*pm;
+	  c[lmax1+m] +=  ap[ip]*dpt;
+	  s[lmax1+m] +=  bp[ip]*dpt;
+	}
+      }
+    }
+  }
+  /* real spherical harmonics have a sqrt(2) factor for m > 0 */
+  for(k=0;k < nout;k++){
+    for(m=1;m <= lmax;m++){
+      c[k*lmax1+m] *= SQRT_TWO;
+      s[k*lmax1+m] *= SQRT_TWO;
+    }
+  }
+}
+#undef SHSYN_POLE_EPS
+
+/*
+  evaluate f(phi_j) = c[0] + sum_m (c[m] cos(m phi_j) + s[m] sin(m phi_j))
+  by direct summation, cosarr[j*(lmax+1)+m] = cos(m phi_j), same for sin
+*/
+void ring_evaluate_sum(COMP_PRECISION *c, COMP_PRECISION *s, int lmax,
+		       int nlon, COMP_PRECISION *cosarr,
+		       COMP_PRECISION *sinarr, COMP_PRECISION *row)
+{
+  int j,m,os,lmax1;
+  COMP_PRECISION v;
+  lmax1 = lmax + 1;
+  for(j=0;j < nlon;j++){
+    os = j*lmax1;
+    v = c[0];
+    for(m=1;m <= lmax;m++){
+      v += c[m] * cosarr[os+m];
+      v += s[m] * sinarr[os+m];
+    }
+    row[j] = v;
+  }
+}
+
+/*
+  same, by one inverse FFT for nfft equally spaced phi_j = j 2 pi/nfft
+  (nfft has to be a power of two larger than 2*lmax), work has to
+  hold 2*nfft values
+*/
+void ring_evaluate_fft(COMP_PRECISION *c, COMP_PRECISION *s, int lmax,
+		       int nfft, COMP_PRECISION *work,
+		       COMP_PRECISION *row)
+{
+  int j,m;
+  for(j=0;j < 2*nfft;j++)
+    work[j] = 0.0;
+  work[0] = c[0];
+  for(m=1;m <= lmax;m++){
+    /* X_m = (c + i s)/2 and its complex conjugate for -m; dfour1
+       with isign = -1 sums X_m exp(-i m phi) */
+    work[2*m]          =  0.5*c[m];
+    work[2*m+1]        =  0.5*s[m];
+    work[2*(nfft-m)]   =  0.5*c[m];
+    work[2*(nfft-m)+1] = -0.5*s[m];
+  }
+  dfour1(work-1,(FFT_CAST)(nfft),-1);
+  for(j=0;j < nfft;j++)
+    row[j] = work[2*j];
+}
+
+/*
+
+  setup for ring_evaluate_chirp(): Bluestein's chirp-z algorithm
+  to evaluate sum_m C_m exp(i m phi_j) at the nlon equally spaced
+  phi_j = phi0 + j dphi, j = 0...nlon-1, for any dphi and nlon, by
+  radix-2 FFTs of length nfft >= nlon + lmax
+
+  uses m j = (m^2 + j^2 - (j-m)^2)/2, so that with w = exp(i dphi)
+
+  sum_m C_m w^(m j) = w^(j^2/2) sum_m [C_m w^(m^2/2)] w^(-(j-m)^2/2)
+
+  which is a convolution. bfft holds the FFT of w^(-k^2/2) for
+  k = -lmax...nlon-1, wa = w^(m^2/2) exp(i m phi0), wj = w^(j^2/2),
+  all complex, real and imaginary parts interleaved
+
+*/
+void chirp_setup(int lmax, int nlon, COMP_PRECISION phi0,
+		 COMP_PRECISION dphi, int *nfft, COMP_PRECISION **bfft,
+		 COMP_PRECISION **wa, COMP_PRECISION **wj)
+{
+  int n,k,m,j,idx;
+  COMP_PRECISION ang;
+  n = 1;
+  while(n < (nlon + lmax))
+    n *= 2;
+  *nfft = n;
+  *bfft = (COMP_PRECISION *)calloc(2*n,sizeof(COMP_PRECISION));
+  *wa   = (COMP_PRECISION *)malloc(2*(lmax+1)*sizeof(COMP_PRECISION));
+  *wj   = (COMP_PRECISION *)malloc(2*nlon*sizeof(COMP_PRECISION));
+  if(!(*bfft) || !(*wa) || !(*wj))
+    MEMERROR;
+  for(k=-lmax;k < nlon;k++){
+    ang = -0.5*dphi*(COMP_PRECISION)k*(COMP_PRECISION)k;
+    if(k < 0)
+      idx = k + n;
+    else
+      idx = k;
+    (*bfft)[2*idx]   = cos(ang);
+    (*bfft)[2*idx+1] = sin(ang);
+  }
+  dfour1((*bfft)-1,(FFT_CAST)n,1);
+  for(m=0;m <= lmax;m++){
+    ang = 0.5*dphi*(COMP_PRECISION)m*(COMP_PRECISION)m + (COMP_PRECISION)m*phi0;
+    (*wa)[2*m]   = cos(ang);
+    (*wa)[2*m+1] = sin(ang);
+  }
+  for(j=0;j < nlon;j++){
+    ang = 0.5*dphi*(COMP_PRECISION)j*(COMP_PRECISION)j;
+    (*wj)[2*j]   = cos(ang);
+    (*wj)[2*j+1] = sin(ang);
+  }
+}
+
+/*
+  evaluate f(phi_j) = c[0] + sum_m (c[m] cos(m phi_j) + s[m] sin(m phi_j))
+  with the chirp-z algorithm, see chirp_setup(); work has to hold
+  2*nfft values
+*/
+void ring_evaluate_chirp(COMP_PRECISION *c, COMP_PRECISION *s, int lmax,
+			 int nlon, int nfft, COMP_PRECISION *bfft,
+			 COMP_PRECISION *wa, COMP_PRECISION *wj,
+			 COMP_PRECISION *work, COMP_PRECISION *row)
+{
+  int j,m;
+  COMP_PRECISION cre,cim,zre,zim,norm;
+  for(j=0;j < 2*nfft;j++)
+    work[j] = 0.0;
+  /* a_m = C_m w^(m^2/2) exp(i m phi0), C_m = c_m - i s_m */
+  for(m=0;m <= lmax;m++){
+    cre = c[m];
+    if(m == 0)
+      cim = 0.0;
+    else
+      cim = -s[m];
+    work[2*m]   = cre*wa[2*m]   - cim*wa[2*m+1];
+    work[2*m+1] = cre*wa[2*m+1] + cim*wa[2*m];
+  }
+  /* convolution with w^(-k^2/2) */
+  dfour1(work-1,(FFT_CAST)nfft,1);
+  for(j=0;j < nfft;j++){
+    zre = work[2*j]*bfft[2*j]   - work[2*j+1]*bfft[2*j+1];
+    zim = work[2*j]*bfft[2*j+1] + work[2*j+1]*bfft[2*j];
+    work[2*j]   = zre;
+    work[2*j+1] = zim;
+  }
+  dfour1(work-1,(FFT_CAST)nfft,-1);
+  /* real part of w^(j^2/2) times the convolution */
+  norm = 1.0/(COMP_PRECISION)nfft;
+  for(j=0;j < nlon;j++){
+    zre = work[2*j]   * norm;
+    zim = work[2*j+1] * norm;
+    row[j] = wj[2*j]*zre - wj[2*j+1]*zim;
   }
 }

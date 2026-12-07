@@ -17,12 +17,8 @@
 #include <zlib.h>
 
 
-#ifdef USE_GMT4
+/* only the public GMT API is used, for GMT 4 and GMT >= 5 */
 #include "gmt.h"
-#else
-#include "gmt_dev.h"
-//#include "gmt_private.h"
-#endif
 
 #include "precision.h"
 
