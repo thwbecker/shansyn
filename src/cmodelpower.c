@@ -32,6 +32,8 @@ int main(int argc, char **argv)
   dz=50.0;
   lmaxlim=-1;
   allow_extra = 0;
+  if((argc > 1) && (strcmp(argv[1],"-h") == 0))
+    argc = -1;			/* print usage */
   switch(argc){
   case 2:{
     break;

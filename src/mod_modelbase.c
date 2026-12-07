@@ -36,6 +36,8 @@ int main(int argc, char **argv)
   maxiter=15;
   targetvr=0.95;
 
+  if((argc > 1) && (strcmp(argv[1],"-h") == 0))
+    argc = -1;			/* print usage */
   switch(argc){
   case 2:{
     break;

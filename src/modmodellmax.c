@@ -12,6 +12,8 @@ int main(int argc, char **argv)
   int newlmax = 31,nexp = 1;
   int expect_gsh = 0;
   struct mod model[3];
+  if((argc > 1) && (strcmp(argv[1],"-h") == 0))
+    argc = -1;			/* print usage */
   switch(argc){
   case 2:break;
   case 3:{

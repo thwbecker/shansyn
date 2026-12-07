@@ -27,11 +27,12 @@ ntest=0
 # random coefficients: lmax, then A B per line, B_l0 = 0
 # arguments: lmax seed ncolumn-pairs (1 or 2) zero_l0
 randab(){
-    awk -v l=$1 -v s=$2 -v nc=$3 -v z=$4 'BEGIN{srand(s);print(l);
+    awk -v l=$1 -v s=$2 -v nc=$3 -v z=$4 'function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+	BEGIN{seed=s+1;for(k=0;k<10;k++)rnd();print(l);
 	for(i=0;i<=l;i++)for(m=0;m<=i;m++){
 	    line="";
 	    for(k=0;k<nc;k++){
-		a=2*rand()-1;b=(m==0)?0:2*rand()-1;
+		a=2*rnd()-1;b=(m==0)?0:2*rnd()-1;
 		if(z && i==0){a=0;b=0}
 		line=line sprintf("%22.15e %22.15e ",a,b)}
 	    print(line)}}'
@@ -92,6 +93,22 @@ awk 'NR==1{print;l=0;m=0;next}{f=sqrt(l*(l+1));
 $bdir/shsyn 1 0 4 2> /dev/null < c.ab
 $bdir/shana $lmax vec_p 2> /dev/null > a.ab
 check "gradient, shsyn -> shana default (poloidal)" $(relerr a.ab cg.ab)
+
+# power per degree and unit area, sum_m (A^2+B^2)/(2l+1)
+$bdir/abconvert 2 < c.ab 2> /dev/null > pw.dat
+awk 'BEGIN{l=0;m=0}NR==1{next}{p[l]+=$1^2+$2^2;m++;if(m>l){l++;m=0}}
+	END{for(i=0;i<l;i++)printf("%d %.15e\n",i,p[i]/(2*i+1))}' c.ab > pw_ref.dat
+check "abconvert power spectrum" $(paste pw.dat pw_ref.dat | awk '{d=$2-$4;s+=d*d;r+=$4*$4}END{printf("%.2e",sqrt(s/r))}')
+
+# model file with two layers; extract_layer at a layer depth returns
+# that layer, halfway between layers the linear interpolation
+randab $lmax 6 1 0 > c2.ab
+( echo 2; echo 1000; cat c2.ab; echo 500; cat c.ab ) > m.m.ab
+$bdir/extract_layer m.m.ab 500 2> /dev/null > a.ab
+check "extract_layer at a layer depth" $(relerr a.ab c.ab)
+paste c.ab c2.ab | awk 'NR==1{print $1;next}{printf("%22.15e %22.15e\n",($1+$3)/2,($2+$4)/2)}' > cmid.ab
+$bdir/extract_layer m.m.ab 750 2> /dev/null > a.ab
+check "extract_layer between layers (linear)" $(relerr a.ab cmid.ab)
 
 # least squares, only if compiled with LAPACK support
 lmls=8

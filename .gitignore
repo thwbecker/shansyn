@@ -1,3 +1,5 @@
 objects/
 bin/
 gmt.history
+expansion.par
+examples/work/

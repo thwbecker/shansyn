@@ -29,12 +29,16 @@ int main(int argc, char **argv)
   cmode = 1;			/* type of correlation */
   //rt = 1/exp(1.0);			
   
+  if((argc > 1) && (strcmp(argv[1],"-h") == 0))
+    argc = -1;			/* print usage */
   switch(argc){
   case 2:
     ;
     break;
   default:
     fprintf(stderr,"%s model_file\n",argv[0]);
+    fprintf(stderr,"\tradial correlation function of a spherical harmonic model\n");
+    exit(-1);
     break;
   }
   /* read in model */

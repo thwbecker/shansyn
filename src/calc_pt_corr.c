@@ -20,8 +20,10 @@ int main(int argc, char *argv[] )
   /*  */
   const int lmax_lim = 100, ide = 4, lmax_corr=50;
   /*  */
+  if((argc > 1) && (strcmp(argv[1],"-h") == 0))
+    argc = 1;			/* print usage */
   if(argc<2){
-    fprintf(stderr,"%s ptexpansion[.?.ab.gz]",argv[0]);
+    fprintf(stderr,"%s ptexpansion[.?.ab.gz] ...\n",argv[0]);
     exit(-1);
   }
   nexp = argc-1;

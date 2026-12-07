@@ -40,9 +40,7 @@ $(ODIR)/libgsh.a: $(GSHL_LIB_OBJS)
 
 # directories
 obj_dirs:
-	if [ ! -s ./$(ARCH)/ ]; then\
-		mkdir $(ARCH);\
-	fi;
+	mkdir -p $(ODIR) $(BDIR)
 
 # object rule
 $(ODIR)/%.o: %.f   $(HDR_FLS)

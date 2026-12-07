@@ -1,0 +1,69 @@
+################################################################################
+#                                                                              #
+#    shana, shsyn, and assorted species: spherical harmonic analysis and       #
+#                                        synthesis                             #
+#                                                                              #
+#    Copyright (C) 1999 - 2026  Thorsten Becker                                #
+#                               thwbecker@post.harvard.edu                     #
+#                                                                              #
+#    For the original parts of this code, the following license applies:       #
+#                                                                              #
+#    This program is free software; you can redistribute it and/or modify      #
+#    it under the terms of the GNU General Public License as published by      #
+#    the Free Software Foundation; either version 2 of the License, or         #
+#    (at your option) any later version.                                       #
+#                                                                              #
+#    This program is distributed in the hope that it will be useful,           #
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of            #
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the             #
+#    GNU General Public License for more details.                              #
+#                                                                              #
+#    You should have received a copy of the GNU General Public License         #
+#    along with this program; see the file COPYING.  If not, see               #
+#    <https://www.gnu.org/licenses/>.                                          #
+#                                                                              #
+################################################################################
+
+
+Parts that are not original to this package
+-------------------------------------------
+
+The license above applies to the original parts of this code only.
+The following parts have other authors, and you are required to comply
+with their terms.
+
+- Numerical Recipes. These files contain routines based on Numerical
+  Recipes (Press et al.), whose copyright is held by the Numerical
+  Recipes authors; they are not covered by the GNU General Public
+  License above:
+
+    src/dfour1.c       four1 (FFT)
+    src/gauleg.c       gauleg (Gauss-Legendre points and weights)
+    src/spline.c       spline, splint, and vector allocation
+    src/numrec_svd.F   singular value decomposition and related routines
+    src/nr_utils.c     utility and allocation routines, gammln, nrerror, ...
+    src/fitxy.c        fitexy and the routines it uses
+    src/spear.c        pearsn, spear
+    src/rand.c         ran1
+    src/chebyshev.c    chebev (appears to follow the Numerical Recipes
+                       routine of the same name)
+
+- src/splinesf.F: spline routines from the S20RTS program as distributed
+  by Ritsema et al. (1999), see the comments in that file.
+
+- bwgsh/: generalized spherical harmonics routines from the code of
+  Boschi and Woodhouse (2006), see bwgsh/read.me. No license statement
+  is included with that code.
+
+- The programs link to the Generic Mapping Tools (GMT), netCDF and,
+  optionally, LAPACK/BLAS libraries, which are distributed under their
+  own licenses.
+
+
+Contributions
+-------------
+
+Parts of the 2026 revision (numerical methods, bug fixes, tests,
+examples, and documentation) were written with Claude, an AI assistant
+by Anthropic, working with Thorsten Becker. These parts are
+distributed under the license above.

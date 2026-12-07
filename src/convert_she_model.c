@@ -13,6 +13,8 @@ int main(int argc, char **argv)
   struct mod model[1];
   COMP_PRECISION fac=1.0;
   int expect_gsh = 0;
+  if((argc > 1) && (strcmp(argv[1],"-h") == 0))
+    argc = -1;			/* print usage */
   switch(argc){
   case 2:
     break;
