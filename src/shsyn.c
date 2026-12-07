@@ -23,18 +23,16 @@
 
 int main(int argc, char **argv )
 {
-  int lmax,i,j,k,m,nlon,nlon1,wrap_around,
-    nlat,sum_mode,out_mode,lmax1,nn=0,os1,
-    lmsize,rslmsize,rc,nout,
+  int lmax,i,nlon,wrap_around,
+    nlat,sum_mode,out_mode,lmax1,nn=0,
+    lmsize,rslmsize,rc,
     writeparameterfile=WPF,nr_of_coeff_sets;
-  COMP_PRECISION dx,dy,dtheta,thetamin,thetamax,
-    dincx,dincy,*y,min,max,avg,xmin,xmax,
-    ymin,ymax,phi,
-    *sinarr,*cosarr,tmp,*tmparr,*ap,*bp,*row,*dptheta,
-    *p,*cf,*sf,*bfft,*wa,*wj;
-  int nfft;
-  BOOLEAN calcder,verbose,changed_bounds=FALSE,grd_out,use_chirp;
-  GMT_PRECISION *gmtval;
+  COMP_PRECISION dx,dy,
+    dincx,dincy,xmin,xmax,
+    ymin,ymax,tmp;
+
+  BOOLEAN calcder,verbose,changed_bounds=FALSE,grd_out;
+
   char grdfilename[2000]="";
   FILE *out;
 #ifndef USE_GMT4
@@ -253,6 +251,48 @@ int main(int argc, char **argv )
     fclose(out);
   }
   /* 
+     synthesis and output
+  */
+  shsyn_expand(argv[0],argc,argv,&API,lmax,lmsize,nlat,nlon,wrap_around,
+	       sum_mode,out_mode,nr_of_coeff_sets,calcder,verbose,xmin,xmax,
+	       ymin,ymax,dx,dy,grdfilename);
+  if(verbose)
+    fprintf(stderr,"%s: Done.\n",argv[0]);
+  if(grd_out){
+#ifdef USE_GMT4
+    GMT_end (argc, argv);
+#else
+    /* temp fix */
+    GMT_Destroy_Session (API);
+#endif
+  }
+  return 0;
+}
+
+/*
+  synthesis of the expansion read from stdin on nlat latitudes
+  from ymin to ymax and nlon longitudes from xmin, one latitude
+  ring at a time, and output as ASCII, binary, or grd file(s)
+
+  sum_mode: SUM_OVER_L_AND_M (direct or chirp-z sums along the
+  rings) or FFT_SUM; out_mode as in phelp(); calcder is set for
+  vector fields and gradients (two output grids)
+*/
+void shsyn_expand(char *program, int argc, char **argv, void **API, int lmax,
+		  int lmsize, int nlat, int nlon, int wrap_around, int sum_mode,
+		  int out_mode, int nr_of_coeff_sets, BOOLEAN calcder,
+		  BOOLEAN verbose, COMP_PRECISION xmin, COMP_PRECISION xmax,
+		  COMP_PRECISION ymin, COMP_PRECISION ymax, COMP_PRECISION dx,
+		  COMP_PRECISION dy, char *grdfilename)
+{
+  int i,j,k,m,nlon1,lmax1,os1,nout,nfft;
+  COMP_PRECISION dtheta,thetamin,thetamax,*y,min,max,avg,phi,
+    *sinarr,*cosarr,*tmparr,*ap,*bp,*row,*dptheta,
+    *p,*cf,*sf,*bfft,*wa,*wj;
+  BOOLEAN use_chirp;
+  GMT_PRECISION *gmtval;
+  lmax1 = lmax + 1;
+  /*
      y coordinates, cos(theta), from ymin (south) to ymax
   */
   if((y=(COMP_PRECISION *)calloc(nlat,sizeof(COMP_PRECISION)))==NULL)
@@ -270,10 +310,10 @@ int main(int argc, char **argv )
   */
   if((ap=(COMP_PRECISION *)malloc((size_t)nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL ||
      (bp=(COMP_PRECISION *)malloc((size_t)nr_of_coeff_sets*lmsize*sizeof(COMP_PRECISION)))==NULL){
-    fprintf(stderr,"%s: A B memerror, lmax=%i lmsize=%i\n",argv[0],lmax,lmsize);
+    fprintf(stderr,"%s: A B memerror, lmax=%i lmsize=%i\n",program,lmax,lmsize);
     exit(-1);
   }
-  read_ab(ap,bp,lmax,argv[0],IN_FILE,nr_of_coeff_sets,lmsize,verbose);
+  read_ab(ap,bp,lmax,program,IN_FILE,nr_of_coeff_sets,lmsize,verbose);
   /*
     work space for one latitude ring: Legendre functions,
     derivatives, Fourier coefficients and function values
@@ -298,7 +338,7 @@ int main(int argc, char **argv )
     if((tmparr=(COMP_PRECISION *)malloc(2*nfft*sizeof(COMP_PRECISION)))==NULL)
       MEMERROR;
     if(verbose)
-      fprintf(stderr,"%s: chirp-z summation along rings, FFT length %i\n",argv[0],nfft);
+      fprintf(stderr,"%s: chirp-z summation along rings, FFT length %i\n",program,nfft);
   }else if(sum_mode == SUM_OVER_L_AND_M){
     /* 
        cos(m phi) and sin(m phi) for direct summation, O(nlon lmax)
@@ -323,7 +363,7 @@ int main(int argc, char **argv )
     gmtval = NULL;
   }else{
     if((gmtval=(GMT_PRECISION *)calloc((size_t)nout*nlon1*nlat,sizeof(GMT_PRECISION)))==NULL){
-      fprintf(stderr,"%s: memerror for gmtval\n",argv[0]);
+      fprintf(stderr,"%s: memerror for gmtval\n",program);
       exit(-1);
     }
   }
@@ -335,7 +375,7 @@ int main(int argc, char **argv )
   avg = 0.0;
   for(i=0;i < nlat;i++){
     if(verbose)
-      fprintf(stderr,"%s: lat = %11g\r",argv[0],ymin+(COMP_PRECISION)i*dy);
+      fprintf(stderr,"%s: lat = %11g\r",program,ymin+(COMP_PRECISION)i*dy);
     plgndr((y+i),1,p,lmax);
     ring_synthesis_coeff(out_mode,lmax,y[i],ap,bp,lmsize,p,dptheta,cf,sf);
     for(k=0;k < nout;k++){
@@ -372,7 +412,7 @@ int main(int argc, char **argv )
   }
   if(verbose){
     fprintf(stderr,"\n%s: min= %10g avg= %10g max= %10g\n",
-	    argv[0],min,avg/((COMP_PRECISION)(nlon1*nlat)),max);
+	    program,min,avg/((COMP_PRECISION)(nlon1*nlat)),max);
   }
   /*
     output
@@ -383,18 +423,18 @@ int main(int argc, char **argv )
   case ONE_GRD:
   case BINARY_STDOUT:
     grid_output(out_mode,grdfilename,gmtval,nlon1,nlat,xmin,xmax+wrap_around*dx,
-		ymin,ymax,dx,dy,argc,argv,lmax,verbose,&API);
+		ymin,ymax,dx,dy,argc,argv,lmax,verbose,API);
     break;
   case TWO_GRDS:
   case GRADIENT:
     my_gmt_write_grd(gmtval, verbose, argc,argv,
 		     FIRST_VEL_OUT, nlon1,nlat,
 		     xmin, xmax+dx*wrap_around,
-		     ymin, ymax, dx,  dy,&API);
+		     ymin, ymax, dx,  dy,API);
     my_gmt_write_grd((gmtval+nlon1*nlat), verbose, argc,argv,
 		     SECOND_VEL_OUT, nlon1,nlat,
 		     xmin, xmax+dx*wrap_around,
-		     ymin, ymax, dx,  dy,&API);
+		     ymin, ymax, dx,  dy,API);
     break;
   default:
     fprintf(stderr,"inconsistency, out_mode %i undefined \n",out_mode);
@@ -422,17 +462,6 @@ int main(int argc, char **argv )
   }
   if(gmtval)
     free(gmtval);
-  if(verbose)
-    fprintf(stderr,"%s: Done.\n",argv[0]);
-  if(grd_out){
-#ifdef USE_GMT4
-    GMT_end (argc, argv);
-#else
-    /* temp fix */
-    GMT_Destroy_Session (API);
-#endif
-  }
-  return 0;
 }
 
 

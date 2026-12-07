@@ -140,6 +140,10 @@ void copy_model_par(struct mod *, struct mod *);
 void select_lms(int, int, int *, int *, int *);
 /* shana.c */
 void calc_coeff(float **, int, int, int, char *, int, float *, int, int, int, float, float, float, float, float, float, int, int, int, double);
+void shana_least_squares(float **, int, char *, int, float *, int, int, int, double);
+void shana_block_data(float **, int, int, int, char *, int, int, float, float, float, float, float, float, int);
+void shana_point_data(float **, int, char *, int, float *, int, int);
+void shana_a_matrix( int, char *, int, float *, int, int, int);
 void make_a(int, int, int, double **, float *, int, char *, int, int *, double, int, int, double *, int);
 int aij(int, int, int, int, int);
 double interpolate(double *, float *, double, int);
@@ -161,6 +165,7 @@ int nextpwrtwo(int);
 void phelp(char *);
 void read_ab(double *, double *, int, char *, FILE *, int, int, int);
 void check_out_mode(char *, int *, char *);
+void shsyn_expand(char *, int, char **, void **, int, int, int, int, int, int, int, int, unsigned short, unsigned short, double, double, double, double, double, double, char *);
 void ring_synthesis_coeff(int, int, double, double *, double *, int, double *, double *, double *, double *);
 void ring_evaluate_sum(double *, double *, int, int, double *, double *, double *);
 void ring_evaluate_fft(double *, double *, int, int, double *, double *);
