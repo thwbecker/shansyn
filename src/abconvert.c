@@ -1118,7 +1118,7 @@ int main(int argc, char *argv[] )
       
     */     
     if(tapering == SET_L_UNITY){
-      ran1(&seed);
+      uniform_random(&seed);
       /* 
 	 debugging filter, set one set of l to random values, the
 	 other to zero
@@ -1135,19 +1135,19 @@ int main(int argc, char *argv[] )
 	    fac1 = 0.0;
 	  }
 	  if(vector_field){
-	    *(amp+os1) = fac1 * (-.5+ran1(&seed));	/* should be zero anyway */
-	    *(amt+os1) = fac1 * (-.5+ran1(&seed));
+	    *(amp+os1) = fac1 * (-.5+uniform_random(&seed));	/* should be zero anyway */
+	    *(amt+os1) = fac1 * (-.5+uniform_random(&seed));
 	    if(m != 0){
-	      *(bmp+os1)=fac1* (-.5+ran1(&seed));
-	      *(bmt+os1)=fac1* (-.5+ran1(&seed));
+	      *(bmp+os1)=fac1* (-.5+uniform_random(&seed));
+	      *(bmt+os1)=fac1* (-.5+uniform_random(&seed));
 	    }else{
 	      *(bmp+os1)=0;
 	      *(bmt+os1)=0;
 	    }
 	  }else{
-	    a[os1] =   fac1* (-.5+ran1(&seed));	/* should be zero anyway */
+	    a[os1] =   fac1* (-.5+uniform_random(&seed));	/* should be zero anyway */
 	    if(m!=0)
-	      b[os1] = fac1* (-.5+ran1(&seed));
+	      b[os1] = fac1* (-.5+uniform_random(&seed));
 	    else
 	      b[os1] = 0;
 	  }

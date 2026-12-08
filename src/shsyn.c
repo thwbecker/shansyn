@@ -19,7 +19,6 @@
 */
 #include "shsyn.h"
 
-#define FFT_CAST unsigned long
 
 /*
   shsyn: synthesis of a spherical harmonic expansion read from
@@ -751,14 +750,14 @@ void ring_evaluate_fft(COMP_PRECISION *c, COMP_PRECISION *s, int lmax,
     work[j] = 0.0;
   work[0] = c[0];
   for(m=1;m <= lmax;m++){
-    /* X_m = (c + i s)/2 and its complex conjugate for -m; dfour1
+    /* X_m = (c + i s)/2 and its complex conjugate for -m; fft_complex
        with isign = -1 sums X_m exp(-i m phi) */
     work[2*m]          =  0.5*c[m];
     work[2*m+1]        =  0.5*s[m];
     work[2*(nfft-m)]   =  0.5*c[m];
     work[2*(nfft-m)+1] = -0.5*s[m];
   }
-  dfour1(work-1,(FFT_CAST)(nfft),-1);
+  fft_complex(work,nfft,-1);
   for(j=0;j < nfft;j++)
     row[j] = work[2*j];
 }
@@ -803,7 +802,7 @@ void chirp_setup(int lmax, int nlon, COMP_PRECISION phi0,
     (*bfft)[2*idx]   = cos(ang);
     (*bfft)[2*idx+1] = sin(ang);
   }
-  dfour1((*bfft)-1,(FFT_CAST)n,1);
+  fft_complex(*bfft,n,1);
   for(m=0;m <= lmax;m++){
     ang = 0.5*dphi*(COMP_PRECISION)m*(COMP_PRECISION)m + (COMP_PRECISION)m*phi0;
     (*wa)[2*m]   = cos(ang);
@@ -841,14 +840,14 @@ void ring_evaluate_chirp(COMP_PRECISION *c, COMP_PRECISION *s, int lmax,
     work[2*m+1] = cre*wa[2*m+1] + cim*wa[2*m];
   }
   /* convolution with w^(-k^2/2) */
-  dfour1(work-1,(FFT_CAST)nfft,1);
+  fft_complex(work,nfft,1);
   for(j=0;j < nfft;j++){
     zre = work[2*j]*bfft[2*j]   - work[2*j+1]*bfft[2*j+1];
     zim = work[2*j]*bfft[2*j+1] + work[2*j+1]*bfft[2*j];
     work[2*j]   = zre;
     work[2*j+1] = zim;
   }
-  dfour1(work-1,(FFT_CAST)nfft,-1);
+  fft_complex(work,nfft,-1);
   /* real part of w^(j^2/2) times the convolution */
   norm = 1.0/(COMP_PRECISION)nfft;
   for(j=0;j < nlon;j++){

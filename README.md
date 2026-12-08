@@ -31,16 +31,16 @@ twenty years ago, so the coding is not very elegant.
 ## Quick start
 
 You need a C and a Fortran compiler, GMT (version 5 or later, only the
-public API is used), netCDF, and, optionally, LAPACK/BLAS for least
-squares fits. Settings such as GMTHOME are in the Makefile and can be
-overridden on the make command line, e.g. for GNU compilers and GMT
-installed under /usr:
+public API is used), netCDF, and LAPACK/BLAS (linked with -llapack
+-lblas by default, set MATHLIBS to change this, e.g. to -lopenblas).
+Settings such as GMTHOME are in the Makefile and can be overridden
+on the make command line, e.g. for GNU compilers and GMT installed
+under /usr:
 
     make GMTHOME=/usr GMT_INC=-I/usr/include/gmt NETCDFDIR=/usr \
          NETCDF_LIB=-lnetcdf CC=gcc F77=gfortran \
          CFLAGS="-Wall -DLINUX_SUBROUTINE_CONVENTION" \
-         FFLAGS="-O2 -x f77-cpp-input" FTRN_LIB=-lgfortran LDFLAGS=-lm \
-         LAPACK_DEFINE=-DUSE_LAPACK MATHLIBS="-llapack -lblas"
+         FFLAGS="-O2 -x f77-cpp-input" FTRN_LIB=-lgfortran LDFLAGS=-lm
 
 The Makefile also reads machine_dependent.$ARCH.m if it exists, but
 variables assigned later in the Makefile take precedence over settings
@@ -117,6 +117,10 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
   previously always used FFT mode.
 - shsyn: the upper bounds xmax, ymax are adjusted to xmin + n dinc so
   that the grid header matches the computed nodes.
+- The routines based on Numerical Recipes were replaced by original
+  code and LAPACK, which is now required; see doc/numerics.md. The
+  straight line fit with errors in both coordinates (cmodellinreg) is
+  computed to a tighter tolerance than before.
 - Legendre functions are accurate beyond degree ~1850, see
   examples/06_legendre.sh.
 - Gauss-Legendre weights (shana mode 2, plotlegendre) were computed with
@@ -139,17 +143,17 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
 ## Credits
 
 shansyn was written by Thorsten Becker. Parts that are not original to
-this package, such as routines based on Numerical Recipes, the
-S20RTS spline routines (Ritsema et al., 1999), and the generalized
-spherical harmonics code of Boschi and Woodhouse (2006) in bwgsh/, are
-listed in [COPYRIGHT](COPYRIGHT).
+this package, the S20RTS spline routines (Ritsema et al., 1999) and the
+generalized spherical harmonics code of Boschi and Woodhouse (2006) in
+bwgsh/, are listed in [COPYRIGHT](COPYRIGHT).
 
 The 2026 revision was written with Claude, an AI assistant by
 Anthropic, working with Thorsten Becker. It includes the exact
 quadrature analysis and the faster analysis and synthesis in shana
 and shsyn, the extended range Legendre functions, the new bwgsh
 programs xyz2gsh_quad and gsh2xyz_fast, bug fixes, tests, examples,
-the reorganization of the repository and of the C code formatting, and
-the documentation.
+the reorganization of the repository and of the C code formatting, the
+replacement of the routines based on Numerical Recipes by original code
+and LAPACK, and the documentation.
 
 Please notify the author of bugs or inconsistencies.

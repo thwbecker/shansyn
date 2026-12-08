@@ -14,20 +14,27 @@
 COMP_PRECISION chebev(COMP_PRECISION a,COMP_PRECISION b,
 		      COMP_PRECISION *c,int m,COMP_PRECISION x)
 {
-  COMP_PRECISION d=0.0,dd=0.0,sv,y,y2;
-  int j;
+  int k;
+  COMP_PRECISION y,b0,b1,b2;
   if ((x-a)*(x-b) > 0.0){
     fprintf(stderr,"chebev: x (%g) not in range (%g - %g)\n",
 	    x,a,b);
     exit(-1);
   }
-  y2=2.0*(y=(2.0*x-a-b)/(b-a));
-  for (j=m-1;j>=1;j--) {
-    sv=d;
-    d=y2*d-dd+c[j];
-    dd=sv;
+  /*
+     Clenshaw recurrence for sum_{k=0}^{m-1} c_k T_k(y) - c_0/2, with y
+     the position x mapped to -1...1 (written for shansyn in 2026,
+     replaces the Numerical Recipes chebev)
+  */
+  y = (2.0*x - a - b)/(b - a);
+  b1 = 0.0;
+  b2 = 0.0;
+  for(k=m-1;k >= 1;k--){
+    b0 = 2.0*y*b1 - b2 + c[k];
+    b2 = b1;
+    b1 = b0;
   }
-  return y*d-dd+0.5*c[0];
+  return y*b1 - b2 + 0.5*c[0];
 }
 // normalized
 COMP_PRECISION norm_chebev(COMP_PRECISION a,COMP_PRECISION b,

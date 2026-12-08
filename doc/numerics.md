@@ -68,11 +68,25 @@ functions at degree 4000 and checks their normalization with
 Gauss-Legendre quadrature (plotlegendre form 6); the errors were about
 1e-15 to 1e-13 up to degree 4000.
 
-The Gauss-Legendre weights (src/gauleg.c, used by shana mode 2 and
-plotlegendre) had relative errors up to ~1e-6 near the poles for about
-1000 points in versions before 2026, because the single precision
-convergence tolerance was used; they now agree with weights computed
-in 40 digit arithmetic to about 2e-12.
+The Gauss-Legendre weights (src/gauss_legendre.c, used by shana mode 2
+and plotlegendre) had relative errors up to ~1e-6 near the poles for
+about 1000 points in versions before 2026; for 1000 points, they now
+agree with weights computed in 40 digit arithmetic to about 2e-11.
+
+## Numerical libraries
+
+The routines that were based on Numerical Recipes were replaced in 2026
+by original code or LAPACK: a radix-2 FFT (fft.c), Gauss-Legendre
+points (gauss_legendre.c), cubic splines with LAPACK dgtsv (spline.c),
+singular value decomposition with LAPACK dgesvd (determine_coeff.c),
+incomplete gamma and beta functions, Pearson and Spearman correlation,
+and straight line fits (stats.c), Chebyshev sums (chebyshev.c), and a
+random number generator (random.c). In the tests, the results agreed
+with the previous ones to rounding, except for the fit with errors in
+both coordinates (linreg_fitexy, used by cmodellinreg), which is now
+computed to a tighter tolerance: its coefficients changed by about
+1e-4 and their uncertainties by up to ~3e-3, relative, and agree to
+about 1e-8 with a reference computation with scipy.
 
 Grids are read and written in single precision, which limits the
 accuracy of round trips to about 1e-8 relative.

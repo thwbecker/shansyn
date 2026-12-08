@@ -34,8 +34,6 @@ void svd_solver(COMP_PRECISION *,
 		COMP_PRECISION *,
 		COMP_PRECISION *,
 		int ,int );
-void svd_driver(COMP_PRECISION *,int ,int ,COMP_PRECISION *,
-		COMP_PRECISION *);
 COMP_PRECISION spline_base(COMP_PRECISION ,COMP_PRECISION ,
 			   COMP_PRECISION *,int ,COMP_PRECISION );
 
@@ -43,17 +41,9 @@ COMP_PRECISION spline_norm_damping(int ,int ,int);
 
 #define splhsetup splhsetup_
 #define splh splh_
-#define svdcmp svdcmp_
-#define svbksb svbksb_
-
-
-void svdcmp(COMP_PRECISION *,int *,int *,int *,
-	    int *,COMP_PRECISION *,COMP_PRECISION *,
-	    COMP_PRECISION *);
-void svbksb(COMP_PRECISION *,COMP_PRECISION *,
-	    COMP_PRECISION *,int *,int *,
-	    int *,int *,COMP_PRECISION *,
-	    COMP_PRECISION *,COMP_PRECISION *);
+/* LAPACK singular value decomposition */
+extern void dgesvd_(char *, char *, int *, int *, double *, int *, double *,
+		    double *, int *, double *, int *, double *, int *, int *);
 
 void splhsetup(COMP_PRECISION *,COMP_PRECISION *,
 	       COMP_PRECISION *,COMP_PRECISION *, 

@@ -32,22 +32,6 @@ The license above applies to the original parts of this code only.
 The following parts have other authors, and you are required to comply
 with their terms.
 
-- Numerical Recipes. These files contain routines based on Numerical
-  Recipes (Press et al.), whose copyright is held by the Numerical
-  Recipes authors; they are not covered by the GNU General Public
-  License above:
-
-    src/dfour1.c       four1 (FFT)
-    src/gauleg.c       gauleg (Gauss-Legendre points and weights)
-    src/spline.c       spline, splint, and vector allocation
-    src/numrec_svd.F   singular value decomposition and related routines
-    src/nr_utils.c     utility and allocation routines, gammln, nrerror, ...
-    src/fitxy.c        fitexy and the routines it uses
-    src/spear.c        pearsn, spear
-    src/rand.c         ran1
-    src/chebyshev.c    chebev (appears to follow the Numerical Recipes
-                       routine of the same name)
-
 - src/splinesf.F: spline routines from the S20RTS program as distributed
   by Ritsema et al. (1999), see the comments in that file.
 
@@ -57,8 +41,8 @@ with their terms.
   bwgsh/xyz2gsh_quad.f and bwgsh/gsh2xyz_fast.f were written in 2026
   for this package; they use rotmx2.f from that code.
 
-- The programs link to the Generic Mapping Tools (GMT), netCDF and,
-  optionally, LAPACK/BLAS libraries, which are distributed under their
+- The programs link to the Generic Mapping Tools (GMT), netCDF, and
+  LAPACK/BLAS libraries, which are distributed under their
   own licenses.
 
 

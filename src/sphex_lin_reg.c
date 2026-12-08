@@ -2,8 +2,9 @@
 
   calculates linear regression between spherical harmonic coefficients
 
-  calls numerical recipes routines for data with erorrs only in sig_y
-  (simple linear regression), or errors in both sig_x and sig_y
+  uses linreg_fit() (stats.c) for data with errors only in sig_y
+  (simple linear regression), or linreg_fitexy() for errors in both
+  sig_x and sig_y
   (iterative least squares)
 
 
@@ -92,17 +93,17 @@ void sphex_lin_reg(COMP_PRECISION *slope,COMP_PRECISION *sigma_slope,
     exit(-1);
   }}
   //
-  // call numrec style
+  // straight line fits, see stats.c
   //
   switch(regmode){
   case REGRESS_XDETERMINED:{
-    linreg_fit((x-1),(y-1),n,(sigx-1),not_weighted,
+    linreg_fit(x,y,n,sigx,not_weighted,
 	       slope,(slope+1),sigma_slope,(sigma_slope+1),
 	       &chi2,&q);
     break;
   }
   case REGRESS_ITERATIVE:{
-    linreg_fitexy((x-1),(y-1),n,(sigx-1),(sigy-1),
+    linreg_fitexy(x,y,n,sigx,sigy,
 		  slope,(slope+1),sigma_slope,(sigma_slope+1),
 		  &chi2,&q);
     break;

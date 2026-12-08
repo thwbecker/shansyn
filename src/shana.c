@@ -8,9 +8,6 @@
 int finite(double );		/* why doesn't this get included with math.h? */
 #define myfinite(x) (finite((double)(x)))
 
-void spline(COMP_PRECISION *,COMP_PRECISION *,
-	    int ,COMP_PRECISION  ,COMP_PRECISION ,
-	    COMP_PRECISION *);
 /* 
    
    shana
@@ -1084,8 +1081,7 @@ void shana_block_data(DATA_PRECISION **func,int lmax,
     nring = nr_gauss_pts;
     mymalloc_cp(&absc,nring);
     mymalloc_cp(&wring,nring);
-    /* numerical recipes style, with shifted index */
-    gauleg_orig(-1.0,1.0,absc-1,wring-1,nring);
+    gauss_legendre(-1.0,1.0,absc,wring,nring);
     // arrays for spline interpolation
     mymalloc_cp(&tmp_func,nlat);
     mymalloc_cp(&sndder,nlat);
@@ -1104,16 +1100,16 @@ void shana_block_data(DATA_PRECISION **func,int lmax,
 	/*
 	  splines
 	  obtain second derivatives, use natural condition for
-	  boundaries (again, numrec calling style)
+	  boundaries
 	*/
-	spline(y-1,tmp_func-1,nlat,1e30,1e30,sndder-1);
+	spline(y,tmp_func,nlat,1e30,1e30,sndder);
 	for(i=0;i<nr_gauss_pts;i++)
 	  /* interpolate tmp_func(y)
 	     with sndder second derivatives
 	     as func+j*nlat (absc)
 	     func gets overwritten
 	  */
-	  splint(y-1,tmp_func-1,sndder-1,nlat,absc[i],(*func+k+os1+i));
+	  splint(y,tmp_func,sndder,nlat,absc[i],(*func+k+os1+i));
       }
     }
     free(tmp_func);

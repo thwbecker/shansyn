@@ -64,8 +64,13 @@ ODIR = objects/$(ARCH)/
 # binaries
 BDIR = bin/$(ARCH)/
 #
+#
+# LAPACK and BLAS are required (SVD, tridiagonal systems, least squares)
+#
+MATHLIBS = -llapack -lblas
+LAPACK_DEFINE = -DUSE_LAPACK
 INCLUDES = -Isrc $(GMT_INC) -I$(NETCDFDIR)/include $(GMT_VERSION_OPTION)
-HFILES = src/abconvert.h   src/shana.h src/spear.h src/determine_coeff.h  src/precision.h  src/shsyn.h  src/shansyn.h src/auto_proto.h
+HFILES = src/abconvert.h   src/shana.h src/determine_coeff.h  src/precision.h  src/shsyn.h  src/shansyn.h src/auto_proto.h
 #	vectmath.h
 
 
@@ -73,12 +78,12 @@ HFILES = src/abconvert.h   src/shana.h src/spear.h src/determine_coeff.h  src/pr
 # spherical hamornic synthesis and analysis
 #
 
-SHANA_OBJS =   $(ODIR)/shana.o   $(ODIR)/gauleg.o   $(ODIR)/plgndr.o      \
+SHANA_OBJS =   $(ODIR)/shana.o   $(ODIR)/gauss_legendre.o   $(ODIR)/plgndr.o      \
 	$(ODIR)/spline.o $(ODIR)/misc.o 
 
-SHSYN_OBJS =   $(ODIR)/shsyn.o   $(ODIR)/gauleg.o   $(ODIR)/plgndr.o  \
-	$(ODIR)/powercorr.o   $(ODIR)/dfour1.o   $(ODIR)/mygrdio.o $(ODIR)/misc.o \
-	$(ODIR)/spear.o $(ODIR)/nr_utils.o
+SHSYN_OBJS =   $(ODIR)/shsyn.o   $(ODIR)/gauss_legendre.o   $(ODIR)/plgndr.o  \
+	$(ODIR)/powercorr.o   $(ODIR)/fft.o   $(ODIR)/mygrdio.o $(ODIR)/misc.o \
+	$(ODIR)/stats.o
 
 
 
@@ -86,9 +91,9 @@ SHSYN_OBJS =   $(ODIR)/shsyn.o   $(ODIR)/gauleg.o   $(ODIR)/plgndr.o  \
 # ab model format stuff
 #
 ABMODEL_OBJ =   $(ODIR)/powercorr.o         $(ODIR)/write_coefficients.o      $(ODIR)/chebyshev.o  \
-		$(ODIR)/numrec_svd.o        $(ODIR)/interpolate_she_model.o   $(ODIR)/read_she_model.o    \
+        $(ODIR)/interpolate_she_model.o   $(ODIR)/read_she_model.o    \
                 $(ODIR)/determine_coeff.o   $(ODIR)/splinesc.o                $(ODIR)/splinesf.o \
-		$(ODIR)/spear.o 	    $(ODIR)/nr_utils.o  	      $(ODIR)/select_lms.o \
+		$(ODIR)/stats.o  	      $(ODIR)/select_lms.o \
 		$(ODIR)/gsh_handling.o
 SHSYN_OBJS_DBG=$(SHSYN_OBJS:.o=.dbg.o)
 SHANA_OBJS_DBG=$(SHANA_OBJS:.o=.dbg.o)
@@ -169,124 +174,124 @@ $(BDIR)/shana.dbg: $(SHANA_OBJS_DBG)
 
 $(BDIR)/shsyn: $(SHSYN_OBJS) 
 	$(CC)  $(SHSYN_OBJS)  $(INCLUDES) \
-		$(GMT_LIB) $(NETCDF_LIB)  -o $@ $(LDFLAGS) 
+		$(GMT_LIB) $(NETCDF_LIB)  -o $@ $(MATHLIBS) $(LDFLAGS)
 
 $(BDIR)/test_gmt: $(ODIR)/test_gmt.dbg.o $(ODIR)/mygrdio.dbg.o
 	$(CC)  $(ODIR)/test_gmt.dbg.o $(ODIR)/mygrdio.dbg.o \
 		$(INCLUDES) \
-		$(GMT_LIB_DBG) $(NETCDF_LIB)  -o $@ $(LDFLAGS) 
+		$(GMT_LIB_DBG) $(NETCDF_LIB)  -o $@ $(MATHLIBS) $(LDFLAGS)
 
-$(BDIR)/plotlegendre: $(ODIR)/plotlegendre.o $(ODIR)/plgndr.o $(ODIR)/gauleg.o
-	$(CC) $(ODIR)/plotlegendre.o  $(ODIR)/plgndr.o $(ODIR)/gauleg.o \
-	$(INCLUDES) $(LDFLAGS) -o $@ 
+$(BDIR)/plotlegendre: $(ODIR)/plotlegendre.o $(ODIR)/plgndr.o $(ODIR)/gauss_legendre.o
+	$(CC) $(ODIR)/plotlegendre.o  $(ODIR)/plgndr.o $(ODIR)/gauss_legendre.o \
+	$(INCLUDES) $(LDFLAGS) -o $@ $(MATHLIBS)
 
 
 $(BDIR)/abconvert: $(ODIR)/abconvert.o $(ODIR)/select_lms.o \
 	$(ODIR)/powercorr.o  	$(ODIR)/gsh_handling.o  \
-	$(ODIR)/nr_utils.o \
-	$(ODIR)/write_coefficients.o $(ODIR)/rand.o $(ODIR)/spear.o
-	$(CC) $(INCLUDES)  $(ODIR)/rand.o $(ODIR)/write_coefficients.o $(ODIR)/powercorr.o  \
-	$(ODIR)/abconvert.o $(ODIR)/nr_utils.o  \
+ \
+	$(ODIR)/write_coefficients.o $(ODIR)/random.o $(ODIR)/stats.o
+	$(CC) $(INCLUDES)  $(ODIR)/random.o $(ODIR)/write_coefficients.o $(ODIR)/powercorr.o  \
+	$(ODIR)/abconvert.o  \
 	$(ODIR)/select_lms.o $(ODIR)/gsh_handling.o \
-	$(ODIR)/spear.o -o $@ $(LDFLAGS)
+	$(ODIR)/stats.o -o $@ $(LDFLAGS)
 
 $(BDIR)/calc_pt_corr: $(ODIR)/calc_pt_corr.o $(ODIR)/select_lms.o \
-	$(ODIR)/powercorr.o  	$(ODIR)/gsh_handling.o  $(ODIR)/nr_utils.o \
-	$(ODIR)/write_coefficients.o $(ODIR)/rand.o $(ODIR)/spear.o
-	$(CC) $(INCLUDES)  $(ODIR)/powercorr.o  $(ODIR)/nr_utils.o \
+	$(ODIR)/powercorr.o  	$(ODIR)/gsh_handling.o \
+	$(ODIR)/write_coefficients.o $(ODIR)/random.o $(ODIR)/stats.o
+	$(CC) $(INCLUDES)  $(ODIR)/powercorr.o \
 	$(ODIR)/calc_pt_corr.o  $(ODIR)/select_lms.o $(ODIR)/gsh_handling.o \
-	$(ODIR)/spear.o -o $@ $(LDFLAGS) -lz
+	$(ODIR)/stats.o -o $@ $(MATHLIBS) $(LDFLAGS) -lz
 
 $(BDIR)/calc_radial_corr: $(ODIR)/calc_radial_corr.o $(ABMODEL_OBJ) 
 	$(CC) $(INCLUDES)  $(ABMODEL_OBJ)   \
-	$(ODIR)/calc_radial_corr.o -o $@ $(FTRN_LIB) $(LDFLAGS)
+	$(ODIR)/calc_radial_corr.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS)
 
 
 $(BDIR)/abadd: src/abadd.c
 	$(CC)  src/abadd.c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) \
-		 -o $@
+		 -o $@ $(MATHLIBS)
 
 $(BDIR)/cmodelcorr: $(ABMODEL_OBJ) $(ODIR)/cmodelcorr.o  
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/cmodelcorr.o -o $@ $(ODIR)/myopen.o $(FTRN_LIB) $(LDFLAGS) 
+	$(ABMODEL_OBJ) $(ODIR)/cmodelcorr.o -o $@ $(MATHLIBS) $(ODIR)/myopen.o $(FTRN_LIB) $(LDFLAGS)
 
 $(BDIR)/cmodelcorr_gsh: $(ABMODEL_OBJ) $(ODIR)/cmodelcorr_gsh.o  
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/cmodelcorr_gsh.o -o $@ $(ODIR)/myopen.o $(FTRN_LIB) $(LDFLAGS) 
+	$(ABMODEL_OBJ) $(ODIR)/cmodelcorr_gsh.o -o $@ $(MATHLIBS) $(ODIR)/myopen.o $(FTRN_LIB) $(LDFLAGS)
 
 $(BDIR)/cmodelmeancorr: $(ABMODEL_OBJ) $(ODIR)/cmodelmeancorr.o
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/cmodelmeancorr.o -o $@ $(FTRN_LIB) $(LDFLAGS)  $(ODIR)/myopen.o 
+	$(ABMODEL_OBJ) $(ODIR)/cmodelmeancorr.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS)  $(ODIR)/myopen.o
 
 $(BDIR)/model2scatter: $(ABMODEL_OBJ) $(ODIR)/model2scatter.o  
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/model2scatter.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o 
+	$(ABMODEL_OBJ) $(ODIR)/model2scatter.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 
 $(BDIR)/mod_modelbase: $(ABMODEL_OBJ) $(ODIR)/mod_modelbase.o  $(ODIR)/myopen.o
 	$(CC) $(INCLUDES)  \
-	$(ABMODEL_OBJ)  $(ODIR)/mod_modelbase.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ABMODEL_OBJ)  $(ODIR)/mod_modelbase.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
-$(BDIR)/cmodellinreg: $(ABMODEL_OBJ) $(ODIR)/cmodellinreg.o  $(ODIR)/fitxy.o  \
+$(BDIR)/cmodellinreg: $(ABMODEL_OBJ) $(ODIR)/cmodellinreg.o  \
 	$(ODIR)/sphex_lin_reg.o $(ODIR)/myopen.o
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/fitxy.o $(ODIR)/sphex_lin_reg.o $(ODIR)/cmodellinreg.o \
-	-o $@ $(ODIR)/myopen.o $(FTRN_LIB) $(LDFLAGS) 
+	$(ABMODEL_OBJ) $(ODIR)/sphex_lin_reg.o $(ODIR)/cmodellinreg.o \
+	-o $@ $(MATHLIBS) $(ODIR)/myopen.o $(FTRN_LIB) $(LDFLAGS)
 
 $(BDIR)/scale_model: $(ABMODEL_OBJ) $(ODIR)/scale_model.o
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/scale_model.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ABMODEL_OBJ) $(ODIR)/scale_model.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 $(BDIR)/cradialcorr: $(ABMODEL_OBJ) $(ODIR)/cradialcorr.o  
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/cradialcorr.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ABMODEL_OBJ) $(ODIR)/cradialcorr.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 $(BDIR)/cradialcorr_gsh: $(ABMODEL_OBJ) $(ODIR)/cradialcorr_gsh.o  
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/cradialcorr_gsh.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ABMODEL_OBJ) $(ODIR)/cradialcorr_gsh.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 $(BDIR)/cmradialcorr: $(ABMODEL_OBJ) $(ODIR)/cmradialcorr.o  
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/cmradialcorr.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ABMODEL_OBJ) $(ODIR)/cmradialcorr.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 $(BDIR)/extract_model_depths: $(ABMODEL_OBJ) $(ODIR)/extract_model_depths.o  
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/extract_model_depths.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ABMODEL_OBJ) $(ODIR)/extract_model_depths.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 $(BDIR)/extract_model_depths_gsh: $(ABMODEL_OBJ) $(ODIR)/extract_model_depths_gsh.o  
 	$(CC) $(INCLUDES)   \
-	$(ABMODEL_OBJ) $(ODIR)/extract_model_depths_gsh.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ABMODEL_OBJ) $(ODIR)/extract_model_depths_gsh.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
-$(BDIR)/ab2centroid: $(ODIR)/ab2centroid.o $(ODIR)/plgndr.o $(ODIR)/gauleg.o 
-	$(CC) $(INCLUDES) $(ODIR)/plgndr.o  $(ODIR)/gauleg.o $(ODIR)/ab2centroid.o  \
-	-o $@ $(LDFLAGS) 
+$(BDIR)/ab2centroid: $(ODIR)/ab2centroid.o $(ODIR)/plgndr.o $(ODIR)/gauss_legendre.o
+	$(CC) $(INCLUDES) $(ODIR)/plgndr.o  $(ODIR)/gauss_legendre.o $(ODIR)/ab2centroid.o  \
+	-o $@ $(MATHLIBS) $(LDFLAGS)
 
 $(BDIR)/ab2scatter: src/ab2scatter.c
-	$(CC) $(CFLAGS)  $(CFLAGS_OPT) $(INCLUDES)  src/ab2scatter.c  -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS)  $(CFLAGS_OPT) $(INCLUDES)  src/ab2scatter.c  -o $@ $(MATHLIBS) $(LDFLAGS)
 
 $(BDIR)/modmodellmax: $(ODIR)/modmodellmax.o $(ABMODEL_OBJ) $(ODIR)/modmodellmax.o
 	$(CC) $(INCLUDES)  $(ODIR)/modmodellmax.o \
-	$(ABMODEL_OBJ) -o $@ $(ODIR)/myopen.o $(FTRN_LIB) $(LDFLAGS)
+	$(ABMODEL_OBJ) -o $@ $(MATHLIBS) $(ODIR)/myopen.o $(FTRN_LIB) $(LDFLAGS)
 
 $(BDIR)/cmodelpower: $(ODIR)/cmodelpower.o  $(ABMODEL_OBJ) 
 	$(CC)   $(INCLUDES)  $(ABMODEL_OBJ) \
-	$(ODIR)/cmodelpower.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ODIR)/cmodelpower.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 $(BDIR)/cmodelpower_gsh: $(ODIR)/cmodelpower_gsh.o  $(ABMODEL_OBJ) 
 	$(CC)   $(INCLUDES)  $(ABMODEL_OBJ) \
-	$(ODIR)/cmodelpower_gsh.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+	$(ODIR)/cmodelpower_gsh.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 $(BDIR)/extract_layer: $(ODIR)/extract_layer.o $(ABMODEL_OBJ) 
 	$(CC) $(INCLUDES)   \
-		$(ABMODEL_OBJ) $(ODIR)/extract_layer.o -o $@ $(FTRN_LIB) $(LDFLAGS)  $(ODIR)/myopen.o
+		$(ABMODEL_OBJ) $(ODIR)/extract_layer.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS)  $(ODIR)/myopen.o
 
 $(BDIR)/extract_layer_gsh: $(ODIR)/extract_layer_gsh.o $(ABMODEL_OBJ) 
 	$(CC) $(INCLUDES)   \
-		$(ABMODEL_OBJ) $(ODIR)/extract_layer_gsh.o -o $@ $(FTRN_LIB) $(LDFLAGS)  $(ODIR)/myopen.o
+		$(ABMODEL_OBJ) $(ODIR)/extract_layer_gsh.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS)  $(ODIR)/myopen.o
 
 $(BDIR)/convert_she_model: $(ODIR)/convert_she_model.o $(ABMODEL_OBJ) 
 	$(CC) $(INCLUDES)   \
-		$(ABMODEL_OBJ) $(ODIR)/convert_she_model.o -o $@ $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
+		$(ABMODEL_OBJ) $(ODIR)/convert_she_model.o -o $@ $(MATHLIBS) $(FTRN_LIB) $(LDFLAGS) $(ODIR)/myopen.o
 
 #
 #
@@ -369,37 +374,33 @@ $(ODIR)/plgndr.dbg.o: src/plgndr.c $(HFILES)
 $(ODIR)/sphex_lin_reg.o: src/sphex_lin_reg.c $(HFILES)
 	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) src/sphex_lin_reg.c -o $@
 
-$(ODIR)/fitxy.o: src/fitxy.c $(HFILES)
-	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) src/fitxy.c -o $@
 
 $(ODIR)/powercorr.o: src/powercorr.c	$(HFILES)
 	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) \
 	$(FORMATS) src/powercorr.c -o $@
 
-$(ODIR)/dfour1.o: src/dfour1.c $(HFILES)
-	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) src/dfour1.c -o $@
+$(ODIR)/fft.o: src/fft.c $(HFILES)
+	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) src/fft.c -o $@
 
 $(ODIR)/mygrdio.o: src/mygrdio.c $(HFILES)
 	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) $(GMT_INC) src/mygrdio.c -o $@
 $(ODIR)/mygrdio.dbg.o: src/mygrdio.c $(HFILES)
 	$(CC) -c $(CFLAGS) $(CFLAGS_DEBUG) $(INCLUDES) $(OPTIONS) $(FORMATS) $(GMT_INC) src/mygrdio.c -o $@
 
-$(ODIR)/nr_utils.o: src/nr_utils.c $(HFILES)
-	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) src/nr_utils.c -o $@
 
-$(ODIR)/gauleg.o: src/gauleg.c $(HFILES)
-	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) src/gauleg.c -o $@
+$(ODIR)/gauss_legendre.o: src/gauss_legendre.c $(HFILES)
+	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) src/gauss_legendre.c -o $@
 
-$(ODIR)/gauleg.dbg.o: src/gauleg.c $(HFILES)
-	$(CC) -c $(CFLAGS) $(CFLAGS_DEBUG) $(INCLUDES) $(OPTIONS) $(FORMATS) src/gauleg.c -o $@
+$(ODIR)/gauss_legendre.dbg.o: src/gauss_legendre.c $(HFILES)
+	$(CC) -c $(CFLAGS) $(CFLAGS_DEBUG) $(INCLUDES) $(OPTIONS) $(FORMATS) src/gauss_legendre.c -o $@
 
 $(ODIR)/spline.o: src/spline.c $(HFILES)
 	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(GMT_INC) $(FORMATS) src/spline.c -o $@
 $(ODIR)/spline.dbg.o: src/spline.c $(HFILES)
 	$(CC) -c $(CFLAGS) $(CFLAGS_DEBUG) $(INCLUDES) $(OPTIONS) $(GMT_INC) $(FORMATS) src/spline.c -o $@
 
-$(ODIR)/spear.o: src/spear.c $(HFILES)
-	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(GMT_INC) $(FORMATS) src/spear.c -o $@
+$(ODIR)/stats.o: src/stats.c $(HFILES)
+	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(GMT_INC) $(FORMATS) src/stats.c -o $@
 
 $(ODIR)/interpolate_she_model.o: src/interpolate_she_model.c $(HFILES)
 	$(CC) -c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) src/interpolate_she_model.c -o $@
@@ -464,9 +465,9 @@ $(ODIR)/myopen.o: src/myopen.c $(HFILES)
 	$(CC) -c src/myopen.c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) \
 		 -o $(ODIR)/myopen.o
 
-$(ODIR)/rand.o: src/rand.c $(HFILES)
-	$(CC) -c src/rand.c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) \
-		 -o $(ODIR)/rand.o
+$(ODIR)/random.o: src/random.c $(HFILES)
+	$(CC) -c src/random.c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) \
+		 -o $(ODIR)/random.o
 
 $(ODIR)/select_lms.o: src/select_lms.c $(HFILES)
 	$(CC) -c src/select_lms.c $(CFLAGS) $(CFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) \
@@ -477,9 +478,6 @@ $(ODIR)/gsh_handling.o: src/gsh_handling.c $(HFILES)
 		 -o $(ODIR)/gsh_handling.o
 
 
-$(ODIR)/numrec_svd.o: src/numrec_svd.F
-	$(F77) -c $(FFLAGS) $(FFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) \
-		src/numrec_svd.F -o $@
 
 $(ODIR)/splinesf.o: src/splinesf.F
 	$(F77) -c $(FFLAGS) $(FFLAGS_OPT) $(INCLUDES) $(OPTIONS) $(FORMATS) \

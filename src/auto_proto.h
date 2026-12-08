@@ -24,27 +24,8 @@ double norm_chebev_der_int(double, double, int);
 /* determine_coeff.c */
 void determine_coeff(double *, int, double *, double *, int, double, double, double, double, double *, double *, double *, double (*)(double, double, double *, int, double), double (*)(int, int, int));
 void svd_solver(double *, double *, double *, int, int);
-void svd_driver(double *, int, int, double *, double *);
-/* dfour1.c */
-void dfour1(double *, unsigned long, int);
 /* extract_layer.c */
 /* extract_model_depths.c */
-/* fitxy.c */
-void linreg_fit(double *, double *, int, double *, int, double *, double *, double *, double *, double *, double *);
-void linreg_fitexy(double *, double *, int, double *, double *, double *, double *, double *, double *, double *, double *);
-double chixy(double);
-double brent(double, double, double, double (*)(void), double, double *);
-double gammq(double, double);
-void gcf(double *, double, double, double *);
-void gser(double *, double, double, double *);
-void avevar(double *, unsigned long, double *, double *);
-void fit(double *, double *, int, double *, int, double *, double *, double *, double *, double *, double *);
-void mnbrak(double *, double *, double *, double *, double *, double *, double (*)(void));
-double zbrent(double (*)(void), double, double, double);
-/* four1.c */
-void four1(double *, unsigned long, int);
-/* gauleg.c */
-void gauleg_orig(double, double, double *, double *, int);
 /* gsh_handling.c */
 void write_gsh_coeff_set(int, int, double *, double *, double *, double *, double *, double *, double, FILE *);
 void gsh_print(double, int *, FILE *);
@@ -72,29 +53,6 @@ void my_gmt_write_grd(float *, unsigned short, int, char **, char *, int, int, d
 /* myopen.c */
 FILE *myopen(char *, char *);
 FILE *myopen_wn(char *, char *, char *);
-/* nr_utils.c */
-double gammln(double);
-void nrerror(char []);
-double *vector(long, long);
-int *ivector(long, long);
-unsigned char *cvector(long, long);
-unsigned long *lvector(long, long);
-double *dvector(long, long);
-double **matrix(long, long, long, long);
-double **dmatrix(long, long, long, long);
-int **imatrix(long, long, long, long);
-double **submatrix(double **, long, long, long, long, long, long);
-double **convert_matrix(double *, long, long, long, long);
-void free_vector(double *, long, long);
-void free_ivector(int *, long, long);
-void free_cvector(unsigned char *, long, long);
-void free_lvector(unsigned long *, long, long);
-void free_dvector(double *, long, long);
-void free_matrix(double **, long, long, long, long);
-void free_dmatrix(double **, long, long, long, long);
-void free_imatrix(int **, long, long, long, long);
-void free_submatrix(double **, long, long, long, long);
-void free_convert_matrix(double **, long, long, long, long);
 /* ones.c */
 float checker(int, int, int, int, int);
 /* plgndr.c */
@@ -127,8 +85,6 @@ double calc_rms(double *, double *, int);
 double calc_rms_gsh(double *, double *, double *, double *, int);
 double calc_total_power(double *, double *, int);
 double calc_total_power_gsh(double *, double *, double *, double *, int);
-/* rand.c */
-double ran1(long *);
 /* read_she_model.c */
 void read_she_model(char *, struct mod *, int, int, int);
 void allocate_model_coefficients(struct mod *);
@@ -171,21 +127,8 @@ void ring_evaluate_sum(double *, double *, int, int, double *, double *, double 
 void ring_evaluate_fft(double *, double *, int, int, double *, double *);
 void chirp_setup(int, int, double, double, int *, double **, double **, double **);
 void ring_evaluate_chirp(double *, double *, int, int, int, double *, double *, double *, double *, double *);
-/* spear.c */
-double corr_sub(double *, double *, int, double *, int);
-void pearsn(double [], double [], unsigned long, double *, double *, double *, int);
-void spear(double [], double [], unsigned long, double *, double *, double *, double *, double *);
-void crank(unsigned long, double [], double *);
-void sort2(unsigned long, double [], double []);
-double erfcc(double);
-double betai(double, double, double);
-double betacf(double, double, double);
 /* sphex_lin_reg.c */
 void sphex_lin_reg(double *, double *, double *, double *, double *, double *, int, int, int, double *);
-/* spline.c */
-void splint(double *, double *, double *, int, double, float *);
-double *vector(long, long);
-void free_vector(double *, long, long);
 /* splinesc.c */
 double spline_norm_damping(int, int, int);
 /* test.c */
@@ -197,3 +140,30 @@ void write_coefficients(double **, double **, int, double, int, FILE *, int);
 void write_vector_coefficients(double **, double **, double **, double **, int, double, int, FILE *, int);
 void write_model(struct mod *, double, int, FILE *);
 void write_model_layer(struct mod *, int, double, int, int, FILE *);
+/* fft.c */
+void fft_init_twiddles(int);
+void fft_complex(double *, int, int);
+/* gauss_legendre.c */
+void legendre_pn(int, double, double *, double *);
+void gauss_legendre(double, double, double *, double *, int);
+/* random.c */
+double uniform_random(long *);
+/* spline.c */
+void spline(double *, double *, int, double, double, double *);
+void splint(double *, double *, double *, int, double, float *);
+/* stats.c */
+double incgamma_p_series(double, double);
+double incgamma_q_cfrac(double, double);
+double incgamma_q(double, double);
+double incbeta_cfrac(double, double, double);
+double incbeta(double, double, double);
+double corr_significance(double, int);
+double pearson_corr(double *, double *, int, int, double *);
+int stats_compare_ranked(const void *, const void *);
+void stats_ranks(double *, int, double *);
+double spearman_corr(double *, double *, int, double *);
+double corr_sub(double *, double *, int, double *, int);
+void linreg_fit(double *, double *, int, double *, int, double *, double *, double *, double *, double *, double *);
+double fitexy_chi2(double, double *, double *, double *, double *, int, double *, double *);
+int fitexy_crossing(double, double, double, double *, double *, double *, double *, int, double *);
+void linreg_fitexy(double *, double *, int, double *, double *, double *, double *, double *, double *, double *, double *);

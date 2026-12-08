@@ -107,8 +107,7 @@ void determine_coeff(COMP_PRECISION *c,int m,
 
 /*
   
-  this is a driver for numerical recipes SVD routines
-  used for least squares
+  least squares solution by singular value decomposition (LAPACK)
 
 */
 void svd_solver(COMP_PRECISION *a, 
@@ -116,43 +115,60 @@ void svd_solver(COMP_PRECISION *a,
 		COMP_PRECISION *y,
 		int ndata, int m)
 {
-  COMP_PRECISION *v,*w,wmax,wminlim,*work;
-  int i;
-  work=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*m);
-  v=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*m*m);
-  w=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*m);
-  if((!v) || (!w) || (!work))
+  /*
+    least squares solution x[0...m-1] of a x = y, with a given as an
+    ndata by m matrix in column major (Fortran) order, by singular value
+    decomposition a = U S V^T (LAPACK dgesvd); singular values below
+    1e-8 times the largest are set to zero. a is overwritten.
+    (2026, replaces the Numerical Recipes svdcmp and svbksb)
+  */
+  COMP_PRECISION *s,*u,*vt,*work,wkopt,smax,smin,tk;
+  int i,j,k,lwork,info,ldu,mn;
+  char jobu,jobvt;
+  mn = (ndata < m)?(ndata):(m);
+  ldu = ndata;
+  s  = (COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*mn);
+  u  = (COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*ndata*mn);
+  vt = (COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*mn*m);
+  if(!s || !u || !vt)
     MEMERROR;
-  svd_driver(a,ndata,m,v,w);
-  for(wmax=0.0,i=0;i<m;i++){
-    if(w[i] > wmax)
-      wmax=w[i];
+  jobu = 'S';
+  jobvt = 'S';
+  /* workspace query */
+  lwork = -1;
+  dgesvd_(&jobu,&jobvt,&ndata,&m,a,&ndata,s,u,&ldu,vt,&mn,&wkopt,&lwork,&info);
+  lwork = (int)wkopt;
+  work = (COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*lwork);
+  if(!work)
+    MEMERROR;
+  dgesvd_(&jobu,&jobvt,&ndata,&m,a,&ndata,s,u,&ldu,vt,&mn,work,&lwork,&info);
+  if(info != 0){
+    fprintf(stderr,"svd_solver: LAPACK dgesvd error %i\n",info);
+    exit(-1);
   }
-  // cutoff value for singular values
-  wminlim=wmax * 1.0e-8;
-  for(i=0;i<m;i++){
-    if(w[i] < wminlim)
-      w[i]=0.0;
+  smax = 0.0;
+  for(k=0;k < mn;k++){
+    if(s[k] > smax)
+      smax = s[k];
   }
-  svbksb(a,w,v,&ndata,&m,&ndata,&m,y,x,work);
-  free(v);
-  free(w);
+  /* cutoff value for singular values */
+  smin = smax*1.0e-8;
+  /* x = V diag(1/s) U^T y */
+  for(j=0;j < m;j++)
+    x[j] = 0.0;
+  for(k=0;k < mn;k++){
+    if(s[k] < smin)
+      continue;
+    tk = 0.0;
+    for(i=0;i < ndata;i++)
+      tk += u[k*ldu+i]*y[i];
+    tk /= s[k];
+    for(j=0;j < m;j++)
+      x[j] += tk*vt[j*mn+k];
+  }
+  free(s);
+  free(u);
+  free(vt);
   free(work);
-}
-
-/*
-  singular value decomposition of the m by n matrix a, with the
-  singular values in w and the matrix v
-*/
-void svd_driver(COMP_PRECISION *a,int m,int n,
-		COMP_PRECISION *v,
-		COMP_PRECISION *w)
-{
-  COMP_PRECISION *wrkarr;
-  wrkarr=(COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*n);
-  if(!wrkarr)
-    MEMERROR;
-  svdcmp(a,&m,&n,&m,&n,w,v,wrkarr);
-  free(wrkarr);
 }
 

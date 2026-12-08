@@ -8,9 +8,6 @@
   
 */
 
-void gauleg_orig(COMP_PRECISION ,COMP_PRECISION ,
-		 COMP_PRECISION *,COMP_PRECISION *,
-		 int );
 #define PLG_OUTPUT_FORMAT "%22.15e %22.15e\n"
 /* above this size (MB), the full Legendre table is not computed and
    single functions are evaluated instead */
@@ -92,7 +89,7 @@ int main(int argc, char *argv[] )
       fprintf(stderr,"%s: memerror for Gauss\n",argv[0]);
       exit(-1);
     }
-    gauleg_orig(1.0,-1.0,abscissas-1,weights-1,lmax+1);
+    gauss_legendre(1.0,-1.0,abscissas,weights,lmax+1);
     for(i=0;i<lmax+1;i++)
       fprintf(stdout,PLG_OUTPUT_FORMAT,*(abscissas+i),*(weights+i));
   }else{
@@ -190,7 +187,7 @@ void legendre_quadrature_check(int l, int m)
   w = (COMP_PRECISION *)malloc(sizeof(COMP_PRECISION)*n);
   if(!x || !w)
     MEMERROR;
-  gauleg_orig(-1.0,1.0,x-1,w-1,n);
+  gauss_legendre(-1.0,1.0,x,w,n);
   norm = overlap = 0.0;
   for(i=0;i < n;i++){
     xlm = slgndr(l,m,x[i]);

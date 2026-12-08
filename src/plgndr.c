@@ -15,8 +15,7 @@
 
 
    Calculate associated Legendre polynomials of max order 
-   lmax for vector x. Recursion formula modified from, e.g., 
-   Numerical Recipes. Normalization follows, 
+   lmax for vector x, with the standard recursion in l. Normalization follows,
    e.g., Dahlen and Tromp, for fully normalized, physics 
    convention (integral over unit sphere = 1).
    
@@ -195,8 +194,7 @@ void  plgndr_g(COMP_PRECISION *p, int lmax,
     exit(-1);
   }
   // obtain abscissae values
-  // call numerical recipes style, with shifted index
-  gauleg_orig(-1.0,1.0,absc-1,w-1,nr_gauss_pts);
+  gauss_legendre(-1.0,1.0,absc,w,nr_gauss_pts);
   // get Legendre functions at the Gauss points
   plgndr(absc, nr_gauss_pts,p,lmax);
   // scale with weight
