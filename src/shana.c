@@ -631,8 +631,8 @@ void calc_coeff(DATA_PRECISION **func,int lmax,
 }
 
 /*
-  least squares estimate of the coefficients from block, point,
-  or contour data, optionally damped; uses make_a() and LAPACK
+  least squares estimate of the coefficients from block, point, or
+  contour data, optionally damped; uses make_a() and LAPACK
 */
 void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
 			 int opmode,DATA_PRECISION *cloc, int nrp,int verbose, int vectors, COMP_PRECISION damping)
