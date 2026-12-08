@@ -102,7 +102,10 @@ void write_vector_coefficients(COMP_PRECISION **amp,
     }
 }
 
-
+/*
+  write a layered model, all coefficients scaled by fac, in the
+  format read by read_she_model()
+*/
 void write_model(struct mod *model,COMP_PRECISION fac,
 		 int nexp,FILE *out)
 {

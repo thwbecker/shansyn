@@ -15,6 +15,14 @@ l = 0...lmax and, for each l, m = 0...l:
 
 B_l0 is always zero. See doc/conventions.md for the normalization.
 
+abconvert writes other normalizations and layouts, see abconvert -h.
+For example, output 1 ("geodetic norm.") writes the coefficients in the
+4 pi normalization without the Condon-Shortley phase, i.e. multiplied
+by (-1)^m/sqrt(4 pi), as one column with all A values followed by all
+B values and no lmax line; input format 2 expects a different layout,
+so output 1 is not meant to be read back directly. Output 9 writes the
+same values as "l m A B" lines.
+
 ## Vector coefficient files
 
 Same ordering, with poloidal and toroidal coefficients on each line:

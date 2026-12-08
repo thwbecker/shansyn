@@ -34,15 +34,10 @@ void spline(COMP_PRECISION *,COMP_PRECISION *,
    type shana -h for information on the parameter settings
 
 
-   TODO:
+   possible improvements: FFTs (instead of direct sums) for the
+   Fourier sums along latitude rings in block_analysis()
 
-   clean up coding
-   
-   implement inverse FFT in longitude
-
-
-   
-   (c) Thorsten Becker 1999 - 2009 thwbecker@post.harvard.edu
+   (c) Thorsten Becker 1999 - 2026 thwbecker@post.harvard.edu
 
 
 */
@@ -498,8 +493,8 @@ int main(int argc, char *argv[] )
 	 SIGNIFICANTLY_DIFFERENT((header->wesn[GMT_YLO]+pys), THETA2LATITUDE(mintheta)) ||
 	 SIGNIFICANTLY_DIFFERENT((header->wesn[GMT_XHI]-pxs), PHI2LONGITUDE(maxphi)) ||
 	 SIGNIFICANTLY_DIFFERENT((header->wesn[GMT_YHI]-pys), THETA2LATITUDE(maxtheta)) ||
-	 SIGNIFICANTLY_DIFFERENT(header->n_columns, nlon) || 
-	 SIGNIFICANTLY_DIFFERENT(header->n_rows, nlat) ||
+	 ((int)header->n_columns != nlon) ||
+	 ((int)header->n_rows != nlat) ||
 	 (pixelreg2 != pixelreg)){
 	fprintf(stderr,"%s: %s and %s have to have identical size\n",
 		argv[0],(filename),(filename+STRING_LENGTH));
@@ -658,7 +653,7 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
   /*
 
 
-     LEAST SQUARES ESTIMATE
+    LEAST SQUARES ESTIMATE
 
   */
   /* switch damping mode */
@@ -680,7 +675,7 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
   }
   /*
 
-     start inversion part
+    start inversion part
 
   */
   switch(opmode){
@@ -692,7 +687,7 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
   case CONTOUR:
   case GMT_BLOCK:
     /*
-       weights for every data point
+      weights for every data point
     */
     nrp2 = vectors ? nrp * 2 : nrp;
     myrealloc_cp(&sigma,nrp2);
@@ -702,16 +697,16 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
 	sigma[i] = 1.0;
     }else{			/* GMT block */
       /*
-	 block data, weigh by area and reject points at the poles;
-	 values are kept component-major (all u_phi, then all
-	 u_theta for vectors) as the rows of the A matrix. the
-	 previous version interleaved the vector components and
-	 failed with a count check when pole rows were rejected
+	block data, weigh by area and reject points at the poles;
+	values are kept component-major (all u_phi, then all
+	u_theta for vectors) as the rows of the A matrix. the
+	previous version interleaved the vector components and
+	failed with a count check when pole rows were rejected
 
-	 rows are divided by sigma, so sigma = 1/sqrt(sin(theta))
-	 weighs the squared residuals by sin(theta), proportional to
-	 the cell area; the previous version used sigma =
-	 1/sin(theta), i.e. sin^2(theta) weights
+	rows are divided by sigma, so sigma = 1/sqrt(sin(theta))
+	weighs the squared residuals by sin(theta), proportional to
+	the cell area; the previous version used sigma =
+	1/sin(theta), i.e. sin^2(theta) weights
       */
       k = 0;
       tmp_dfunc = tmp_cloc = NULL;
@@ -760,12 +755,12 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
     make_a(lmax,lmsize,nrp,&aflt,cloc,verbose,
 	   program,damping_mode,nsize,damping,TRUE,TRUE,sigma,vectors);
     /*
-       save, for variance reduction (choose speed over mem usage)
+      save, for variance reduction (choose speed over mem usage)
     */
     myrealloc_cp(&aflt_copy,nsize[2]);
     memcpy(aflt_copy,aflt,(size_t)(nsize[2])*sizeof(COMP_PRECISION));
     /*
-       assign data to solution vector which will get overwritten
+      assign data to solution vector which will get overwritten
     */
     myrealloc_cp(&sol,nsize[0]);
     for(i=0;i < nrp2;i++)	/* function values */
@@ -783,7 +778,7 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
     /* don't need that output */
     free(aflt);
     /*
-       assess solution
+      assess solution
     */
     /* solution norm */
     norm = chi2 = 0.0;
@@ -791,7 +786,7 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
       norm += sol[i]*sol[i];
     norm = sqrt(norm);
     /*
-       misfit
+      misfit
     */
     chi2 = dnorm = 0.0;
     klim = vectors ? 2 : 1;
@@ -818,7 +813,7 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
     free(sigma);		/* no use anymore  */
 
     /*
-       output of solution
+      output of solution
     */
     fprintf(stdout,"%i\n",lmax);
     if(vectors){
@@ -867,7 +862,7 @@ void shana_least_squares(DATA_PRECISION **func,int lmax, char *program,
     exit(-1);
   }
   /*
-     END LEAST SQUARES
+    END LEAST SQUARES
 
   */
 }
@@ -993,15 +988,15 @@ void shana_block_data(DATA_PRECISION **func,int lmax,
     }
   }
   /*
-     x coordinates (0 to 2 pi) if pixel registration, shift from original values
-     to mid of cell
+    x coordinates (0 to 2 pi) if pixel registration, shift from original values
+    to mid of cell
   */
   myrealloc_cp(&x,nlon);
   zero_cp(x,nlon);
   for(j=0,phi=minphi; j < nlon;j++,phi += dphi)
     x[j]= phi;
   /*
-     y coordinates, form 0 (north) to pi (south), y is cos(theta)
+    y coordinates, form 0 (north) to pi (south), y is cos(theta)
   */
   myrealloc_cp(&y,nlat);
   zero_cp(y,nlat);
@@ -1228,7 +1223,7 @@ void shana_point_data(DATA_PRECISION **func,int lmax, char *program,
     plgndr2(cloc,nrp,p,lmax);
   }
   /*
-     start output
+    start output
   */
   if(verbose){
     if(opmode==CONTOUR)
@@ -1253,9 +1248,9 @@ void shana_point_data(DATA_PRECISION **func,int lmax, char *program,
 	  }
 	}else{
 	  /*
-	     first function value for a and b,
-	     f[first/second value][a or b]
-	     Legendre * function * { cos \atop sin}
+	    first function value for a and b,
+	    f[first/second value][a or b]
+	    Legendre * function * { cos \atop sin}
 	  */
 	  i=0;// if we just want the SHA of points
 	  tmp= P(l,m,i)*(COMP_PRECISION)((*func)[i]);
@@ -1316,8 +1311,8 @@ void shana_point_data(DATA_PRECISION **func,int lmax, char *program,
     }
   }else{
     /*
-       construct Legendre function for every single
-       point individually
+      construct Legendre function for every single
+      point individually
     */
     for(l=0;l<=lmax;l++){
       for(m=0;m<=l;m++){
@@ -1398,7 +1393,7 @@ void shana_a_matrix(int lmax, char *program,
   else
     vectors = 0;
   /*
-     c style matrix, don't divide by sigma
+    c style matrix, don't divide by sigma
   */
   make_a(lmax,lmsize,nrp,&aflt,cloc,verbose,program,0,nsize,0.0,FALSE,FALSE,sigma,vectors);
   lmc = nsize[1];	/* number of non-zero paramteres */
@@ -1873,6 +1868,9 @@ void gmt2myconvention_rotate(GMT_PRECISION *func,int nlon,int nlat,
 }
 #endif
 
+/*
+  print usage of shana
+*/
 void phelp(char *name)
 {
   fprintf(stderr,"\n%s [l_max, %i] [input mode, %1i] [integration mode, %i] [damping, %g]\n",
@@ -1945,7 +1943,9 @@ void phelp(char *name)
   fprintf(stderr,"4) shana 10 1 3 -0.5 < tmp.lonlatz > tmp.ab\n\nread irregularly distributed lon lat value data in tmp.lonlatz and best-fit a l_max = 10 expansion with roughness damping of 0.5\n\n");
 }
 
-
+/*
+  minimum, maximum, and mean of size values of func
+*/
 void minmax(DATA_PRECISION *min, DATA_PRECISION *max, DATA_PRECISION *avg, 
 	    DATA_PRECISION *func, int size)
 {
@@ -1963,6 +1963,10 @@ void minmax(DATA_PRECISION *min, DATA_PRECISION *max, DATA_PRECISION *avg,
   if(i>0)
     *avg /= (DATA_PRECISION)i;
 }
+
+/*
+  print the grid geometry and the data range to stderr
+*/
 void field_message(DATA_PRECISION minphi,DATA_PRECISION dphi, DATA_PRECISION maxphi,
 		   DATA_PRECISION mintheta,DATA_PRECISION dtheta, DATA_PRECISION maxtheta,
 		   int nlon, int nlat,

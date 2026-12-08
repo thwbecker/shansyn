@@ -104,6 +104,11 @@ COMP_PRECISION cheb_norm_damping(int i,int j,int n)
   }
 }
 
+/*
+  tabulated factor for Chebyshev polynomial i, used by
+  norm_chebev_der_int() for the roughness damping; linear
+  extrapolation for i > 100, x1 and x2 are not used
+*/
 COMP_PRECISION chebev_der_int(COMP_PRECISION x1,
 			      COMP_PRECISION x2,int i)
 {

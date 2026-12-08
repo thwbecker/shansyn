@@ -100,7 +100,11 @@ COMP_PRECISION *xx,*yy,*sx,*sy,*ww,aa,offs;
 #endif
 #define ACC 1.0e-4
 
-
+/*
+  straight line fit y = a + b x with errors sigx, sigy in both
+  coordinates (Numerical Recipes fitexy), returns a, b, their
+  uncertainties siga, sigb, chi^2, and the goodness of fit q
+*/
 void linreg_fitexy(COMP_PRECISION *x,COMP_PRECISION *y,
 		   int ndat,
 		   COMP_PRECISION *sigx,COMP_PRECISION *sigy,
@@ -189,6 +193,11 @@ void linreg_fitexy(COMP_PRECISION *x,COMP_PRECISION *y,
 #undef PI
 #undef ACC
 #define BIG 1.0e30
+
+/*
+  chi^2 of the fit for the slope angle bang, minimized by
+  linreg_fitexy (Numerical Recipes)
+*/
 COMP_PRECISION chixy(COMP_PRECISION bang)
 {
   int j;
@@ -221,6 +230,10 @@ COMP_PRECISION chixy(COMP_PRECISION bang)
 #define ZEPS 1.0e-10
 #define SHFT(a,b,c,d) (a)=(b);(b)=(c);(c)=(d);
 
+/*
+  minimum of f, bracketed by ax, bx, cx, by Brent's method to
+  fractional tolerance tol (Numerical Recipes); returns f(xmin)
+*/
 COMP_PRECISION brent(COMP_PRECISION ax,COMP_PRECISION bx,
 		     COMP_PRECISION cx,COMP_PRECISION (*f)(),
 		     COMP_PRECISION tol,COMP_PRECISION *xmin)
@@ -295,8 +308,9 @@ COMP_PRECISION brent(COMP_PRECISION ax,COMP_PRECISION bx,
 #undef ZEPS
 #undef SHFT
 
-
-
+/*
+  incomplete gamma function Q(a,x) = 1 - P(a,x) (Numerical Recipes)
+*/
 COMP_PRECISION gammq(COMP_PRECISION a,COMP_PRECISION x)
 {
   COMP_PRECISION gamser,gammcf,gln;
@@ -315,6 +329,10 @@ COMP_PRECISION gammq(COMP_PRECISION a,COMP_PRECISION x)
 #define EPS EPS_COMP_PREC
 #define FPMIN 1.0e-30
 
+/*
+  incomplete gamma function Q(a,x) by its continued fraction, and
+  ln(Gamma(a)) (Numerical Recipes)
+*/
 void gcf(COMP_PRECISION *gammcf,COMP_PRECISION a,
 	 COMP_PRECISION x,COMP_PRECISION *gln)
 {
@@ -353,6 +371,10 @@ void gcf(COMP_PRECISION *gammcf,COMP_PRECISION a,
 #define ITMAX 1000
 #define EPS EPS_COMP_PREC
 
+/*
+  incomplete gamma function P(a,x) by its series, and ln(Gamma(a))
+  (Numerical Recipes)
+*/
 void gser(COMP_PRECISION *gamser,COMP_PRECISION a,
 	  COMP_PRECISION x,COMP_PRECISION *gln)
 {
@@ -384,7 +406,9 @@ void gser(COMP_PRECISION *gamser,COMP_PRECISION a,
 #undef ITMAX
 #undef EPS
 
-
+/*
+  mean and variance of data[1...n] (unit offset, Numerical Recipes)
+*/
 void avevar(COMP_PRECISION *data,unsigned long n,
 	    COMP_PRECISION *ave,COMP_PRECISION *var)
 {
@@ -403,7 +427,10 @@ void avevar(COMP_PRECISION *data,unsigned long n,
   *var=(*var-ep*ep/n)/(n-1);
 }
 
-
+/*
+  straight line fit y = a + b x, with errors sig in y if mwt != 0
+  (Numerical Recipes fit); returns a, b, siga, sigb, chi^2, and q
+*/
 void fit(COMP_PRECISION *x,COMP_PRECISION *y,
 	 int ndata,COMP_PRECISION *sig,int mwt,
 	 COMP_PRECISION *a,COMP_PRECISION *b,
@@ -471,6 +498,10 @@ void fit(COMP_PRECISION *x,COMP_PRECISION *y,
 #define TINY 1.0e-20
 #define SHFT(a,b,c,d) (a)=(b);(b)=(c);(c)=(d);
 
+/*
+  bracket a minimum of func, starting from ax and bx; returns ax,
+  bx, cx and the function values (Numerical Recipes)
+*/
 void mnbrak(COMP_PRECISION *ax,COMP_PRECISION *bx,
 	    COMP_PRECISION *cx,COMP_PRECISION *fa,
 	    COMP_PRECISION *fb,COMP_PRECISION *fc,
@@ -531,6 +562,10 @@ void mnbrak(COMP_PRECISION *ax,COMP_PRECISION *bx,
 #define ITMAX 1000
 #define EPS EPS_COMP_PREC
 
+/*
+  root of func between x1 and x2 by Brent's method, to tolerance
+  tol (Numerical Recipes)
+*/
 COMP_PRECISION zbrent(COMP_PRECISION (*func)(),COMP_PRECISION x1,
 		      COMP_PRECISION x2,COMP_PRECISION tol)
 {

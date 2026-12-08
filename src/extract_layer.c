@@ -2,6 +2,10 @@
 
 #include "shansyn.h"
 
+/*
+  extract_layer: expansion of a layered model at a given depth,
+  see the usage message for the arguments
+*/
 int main(int argc, char **argv)
 {
   COMP_PRECISION z,dz,zmin,zmax,tmp;

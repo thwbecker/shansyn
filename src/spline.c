@@ -19,6 +19,11 @@
 #define NR_END 1
 #define FREE_ARG char*
 
+/*
+  second derivatives y2 of a cubic spline through x, y with end
+  slopes yp1, ypn, or natural if >= 1e30 (unit offset, Numerical
+  Recipes)
+*/
 void spline(COMP_PRECISION *x,COMP_PRECISION *y,
 	    int n,COMP_PRECISION yp1 ,COMP_PRECISION ypn,
 	    COMP_PRECISION *y2)
@@ -52,6 +57,10 @@ void spline(COMP_PRECISION *x,COMP_PRECISION *y,
   free_vector(u,1,n-1);
 } 
 
+/*
+  cubic spline interpolation at x, given xa, ya, and the second
+  derivatives y2a from spline() (unit offset, Numerical Recipes)
+*/
 void splint(COMP_PRECISION *xa,COMP_PRECISION *ya,
 	    COMP_PRECISION *y2a,int n,COMP_PRECISION x,
 	    DATA_PRECISION *y)
@@ -78,6 +87,9 @@ void splint(COMP_PRECISION *xa,COMP_PRECISION *ya,
   *y=a*ya[klo]+b*ya[khi]+((a*a*a-a)*y2a[klo]+(b*b*b-b)*y2a[khi])*(h*h)/6.0;
 }
 
+/*
+  allocate a vector with index range nl...nh (Numerical Recipes)
+*/
 COMP_PRECISION *vector(long  nl,long nh)
 /* allocate a COMP_PRECISION vector with subscript range v[nl..nh] */
 {
@@ -91,7 +103,9 @@ COMP_PRECISION *vector(long  nl,long nh)
   return v-nl+NR_END;
 }
 
-
+/*
+  free a vector allocated with vector() (Numerical Recipes)
+*/
 void free_vector(COMP_PRECISION *v,long nl,long nh)
 /* free a COMP_PRECISION vector allocated with vector() */
 {

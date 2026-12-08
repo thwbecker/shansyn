@@ -259,6 +259,9 @@ void mean_model(struct mod *out_model,struct mod *model,
   deallocate_model_coefficients(int_model);
 }
 
+/*
+  a NaN value, computed once
+*/
 COMP_PRECISION my_make_nan(void)
 {
   static int been_here = 0;

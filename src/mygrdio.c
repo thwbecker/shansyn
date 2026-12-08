@@ -29,7 +29,7 @@ void grid_output(int out_mode,char *grdfilename,
 	      argv[0],nlon,nlat,
 	      (int)sizeof(GMT_PRECISION));
     if(fwrite(gmtval,sizeof(GMT_PRECISION),
-	      nlon*nlat,stdout)!=nlon*nlat){
+	      nlon*nlat,stdout)!=(size_t)(nlon*nlat)){
       fprintf(stderr,"%s: write error\n",argv[0]);
     }
     break;

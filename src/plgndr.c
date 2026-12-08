@@ -58,6 +58,10 @@
 static int plg_lmax_cached = -1;
 static COMP_PRECISION *plg_f1 = NULL, *plg_f2 = NULL, *plg_cmm = NULL, *plg_cmp1 = NULL;
 
+/*
+  compute and cache the recursion coefficients of plgndr() for
+  lmax, unless they are cached for that lmax already
+*/
 void plgndr_init_coeff(int lmax)
 {
   int l,m,lmsize,twol,lpm,lmm,ip;

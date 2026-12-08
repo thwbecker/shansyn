@@ -22,6 +22,11 @@
 #endif
 #define MAXIT_GAUL 100
 
+/*
+  Gauss-Legendre points x[1...n] and weights w[1...n] on x1...x2
+  (unit offset, Numerical Recipes gauleg, with the corrections
+  noted above)
+*/
 void gauleg_orig(COMP_PRECISION x1,COMP_PRECISION x2,
 		 COMP_PRECISION *x,COMP_PRECISION *w,
 		 int n)

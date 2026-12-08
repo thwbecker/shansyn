@@ -100,6 +100,15 @@ awk 'BEGIN{l=0;m=0}NR==1{next}{p[l]+=$1^2+$2^2;m++;if(m>l){l++;m=0}}
 	END{for(i=0;i<l;i++)printf("%d %.15e\n",i,p[i]/(2*i+1))}' c.ab > pw_ref.dat
 check "abconvert power spectrum" $(paste pw.dat pw_ref.dat | awk '{d=$2-$4;s+=d*d;r+=$4*$4}END{printf("%.2e",sqrt(s/r))}')
 
+# physical (output 4) and geodetic (output 9) normalization, both as
+# "l m A B": the geodetic coefficients are (-1)^m/sqrt(4 pi) times the
+# physical ones (4 pi normalization without the Condon-Shortley phase)
+$bdir/abconvert 4 < c.ab 2> /dev/null > phys.dat
+$bdir/abconvert 9 < c.ab 2> /dev/null > geod.dat
+check "abconvert physical vs geodetic normalization" $(paste phys.dat geod.dat | \
+    awk 'BEGIN{f=1/sqrt(16*atan2(1,1))}{s=($2%2)?-f:f;d1=$7-s*$3;d2=$8-s*$4;e+=d1*d1+d2*d2;r+=$7*$7+$8*$8}
+	END{if(r>0)printf("%.2e",sqrt(e/r));else print "nan"}')
+
 # model file with two layers; extract_layer at a layer depth returns
 # that layer, halfway between layers the linear interpolation
 randab $lmax 6 1 0 > c2.ab

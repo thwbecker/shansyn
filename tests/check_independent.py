@@ -201,6 +201,22 @@ def main():
         e = max(np.max(np.abs(zp-up))/np.max(np.abs(up)), np.max(np.abs(zt-ut))/np.max(np.abs(ut)))
         print(f"  shsyn vector, sum mode {sm}, grid {zp.shape}: max error / max |u| {e:.1e}"
               + ("  (limited by the reference at the pole rows)" if sm == "0" else ""))
+    # geodetic normalization of abconvert (output 1, A values, then B
+    # values, one per line) vs SHTOOLS 4 pi normalization without the
+    # Condon-Shortley phase
+    c = rand_coeffs(L, 10)
+    write_ab([c], os.path.join(tmp, 'n.ab'))
+    v = np.array(run([b+'/abconvert', '1'], tmp, open(os.path.join(tmp, 'n.ab'), 'rb').read()).split(), float)
+    n = (L+1)*(L+2)//2
+    g = np.zeros_like(c)
+    k = 0
+    for l in range(L+1):
+        for m in range(l+1):
+            g[0, l, m] = v[k]
+            g[1, l, m] = v[n+k]
+            k += 1
+    ref = pysh.SHCoeffs.from_array(c, normalization='ortho', csphase=-1).convert(normalization='4pi', csphase=1).coeffs
+    print(f"  abconvert 1 (geodetic) vs SHTOOLS 4pi, csphase=1: max error / max {np.max(np.abs(g-ref))/np.max(np.abs(ref)):.1e}")
     # vector output vs the gradient routine of SHTOOLS
     if hasattr(pysh.SHCoeffs, 'gradient'):
         compare_with_shtools_gradient(b, L, tmp)

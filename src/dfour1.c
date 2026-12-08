@@ -7,6 +7,12 @@
 #define SWAP(a,b) tempr=(double)(a);(a)=(b);(b)=(COMP_PRECISION)tempr
 #include "precision.h"
 #include "spherical_harmonics_functions.h"
+
+/*
+  complex FFT of nn points in place, data[1...2 nn] holds real and
+  imaginary parts, isign = 1 or -1 for the sign of the exponent;
+  not normalized (Numerical Recipes four1, double precision)
+*/
 void dfour1(COMP_PRECISION *data,unsigned long nn, int isign)
 {
   unsigned long n,mmax,m,j,istep,i;

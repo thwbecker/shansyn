@@ -8,6 +8,9 @@
 
 #define POSLM(l, m) ( (((l) * (1+(l))) / 2) + (m))
 
+/*
+  abadd: add coefficient sets
+*/
 int main(int argc, char *argv[] )
 {
   int lmax,l,m,lmsize,lmax2,n;

@@ -13,6 +13,10 @@
 
 double ran1(long *);
 
+/*
+  uniform random deviate in 0...1, initialized with a negative
+  *idum (Numerical Recipes ran1)
+  */
 double ran1(long *idum)
 {
   int j;

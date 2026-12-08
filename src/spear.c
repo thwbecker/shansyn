@@ -32,6 +32,11 @@ COMP_PRECISION corr_sub(COMP_PRECISION *x, COMP_PRECISION *y, int n,
 
 #define TINY 1.0e-20
 
+/*
+  Pearson's (linear) correlation r of x and y, its probability,
+  and Fisher's z (Numerical Recipes); the means are removed if
+  remove_mean is set
+*/
 void pearsn(COMP_PRECISION x[],COMP_PRECISION y[], unsigned long n,
 	    COMP_PRECISION *r,COMP_PRECISION *prob, COMP_PRECISION *z,
 	    int remove_mean)
@@ -67,7 +72,10 @@ void pearsn(COMP_PRECISION x[],COMP_PRECISION y[], unsigned long n,
 }
 #undef TINY
 
-
+/*
+  Spearman's rank correlation of data1 and data2, with the
+  statistics of Numerical Recipes spear
+*/
 void spear(COMP_PRECISION data1[], COMP_PRECISION data2[], unsigned long n, 
 	   COMP_PRECISION *d, COMP_PRECISION *zd, 
 	   COMP_PRECISION *probd, COMP_PRECISION *rs, COMP_PRECISION *probrs)

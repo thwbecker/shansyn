@@ -72,7 +72,10 @@ COMP_PRECISION calc_correlation_model(struct mod *model,
   return corr;
 }
 
-
+/*
+  total power up to lmax of one layer of a scalar, vector
+  (poloidal plus toroidal), or GSH model
+*/
 COMP_PRECISION calc_total_power_model(struct mod *model,int lmax,
 				      int layer)
 {
@@ -302,6 +305,10 @@ COMP_PRECISION correlation_gsh(COMP_PRECISION *ar, COMP_PRECISION *ai,
   free(y);
   return(corr);
 }
+
+/*
+  append the pair xval, yval to the arrays x, y with n entries
+*/
 void add_to_xy(COMP_PRECISION **x, COMP_PRECISION **y, 
 	       int *n, COMP_PRECISION xval, COMP_PRECISION yval)
 {
@@ -317,6 +324,9 @@ void add_to_xy(COMP_PRECISION **x, COMP_PRECISION **y,
   *n = n1;
 }
 
+/*
+  same as add_to_xy(), for single precision values
+*/
 void add_to_xy_float(COMP_PRECISION **x, COMP_PRECISION **y, 
 		     int *n, float xval, float yval)
 {

@@ -1,7 +1,10 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
 #include "shansyn.h"
 
-
+/*
+  ab2scatter: write the A and B coefficients, without the B_l0
+  terms, one per line
+*/
 int main(int argc, char **argv)
 {
   COMP_PRECISION *a,*b;

@@ -1,7 +1,8 @@
 #include "shansyn.h"
 
-
-
+/*
+  ln(Gamma(xx)) (Numerical Recipes)
+*/
 COMP_PRECISION gammln(COMP_PRECISION xx)
 {
   double x,y,tmp,ser;

@@ -11,6 +11,10 @@ FILE *myopen(char *name,char *modus)
     };
   return ((FILE *)tmp);
 }	
+
+/*
+  open a file, and exit with an error message if that fails
+*/
 FILE *myopen_wn(char *name,char *modus, char *program)
 {
   FILE *tmp;

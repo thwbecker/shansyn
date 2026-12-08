@@ -1,7 +1,9 @@
 /* part of the shansyn spherical harmonics package, see COPYRIGHT for license */
 #include "shansyn.h"
 
-
+/*
+  ab2centroid: area and centroid of a 1/0 field from its expansion
+*/
 int main(int argc, char **argv)
 {
   COMP_PRECISION phi,theta,*a,*b,area;

@@ -21,6 +21,11 @@
 
 #define FFT_CAST unsigned long
 
+/*
+  shsyn: synthesis of a spherical harmonic expansion read from
+  stdin, see phelp() for the arguments; the work is done in
+  shsyn_expand()
+*/
 int main(int argc, char **argv )
 {
   int lmax,i,nlon,wrap_around,
@@ -293,7 +298,7 @@ void shsyn_expand(char *program, int argc, char **argv, void **API, int lmax,
   GMT_PRECISION *gmtval;
   lmax1 = lmax + 1;
   /*
-     y coordinates, cos(theta), from ymin (south) to ymax
+    y coordinates, cos(theta), from ymin (south) to ymax
   */
   if((y=(COMP_PRECISION *)calloc(nlat,sizeof(COMP_PRECISION)))==NULL)
     MEMERROR;
@@ -464,13 +469,19 @@ void shsyn_expand(char *program, int argc, char **argv, void **API, int lmax,
     free(gmtval);
 }
 
-
+/*
+  smallest power of two >= i
+*/
 int nextpwrtwo(int i)
 {
   COMP_PRECISION y;
   y = ceil(log((COMP_PRECISION)i)*1.44269504088896341);
   return (int)pow(2,y);
 }
+
+/*
+  print usage of shsyn
+*/
 void phelp(char *name)
 {
   fprintf(stderr,"%s [dincx(%g)] [sum_mode(%i)] [out_mode(%i)] [ xmin(%g) xmax(%g) ymin(%g) ymax(%g) ] [dincy (dincx)]\n\n",
@@ -571,6 +582,12 @@ void read_ab(COMP_PRECISION *ap, COMP_PRECISION *bp,
   }
   free(total_power);
 }
+
+/*
+  output mode from the command line argument: 0, 2, 3, or 4, or
+  else the name of a grd file (mode 1), which is returned in
+  grdfilename with .grd appended
+*/
 void check_out_mode(char *argument, int *out_mode,char *grdfilename)
 {
   if(strcmp(argument,"0") == 0)

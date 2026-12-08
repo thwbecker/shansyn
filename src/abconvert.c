@@ -11,7 +11,11 @@
 
 void write_nonzero_coefficients(COMP_PRECISION **,COMP_PRECISION **,int,COMP_PRECISION,int ,FILE *, int ,int );
 
-
+/*
+  abconvert: conversions, filtering, power, and correlations of
+  spherical harmonic coefficient files, see phelp() for the
+  arguments
+*/
 int main(int argc, char *argv[] )
 {
   int lmax,lmax1,l,m,tapering,out_format,lmsize,in_format,j,lstart,
@@ -2033,9 +2037,9 @@ void taperf(COMP_PRECISION *fac,
   return;
 }
 
-
-
-
+/*
+  print usage of abconvert
+*/
 void phelp(char *name)
 {
   fprintf(stderr,"%s  [output fmt, %i] [tapering, %i] [ampl, %g] [input fmt, %i] [lmax, lmax] [lc, %g]\n",

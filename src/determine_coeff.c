@@ -25,6 +25,12 @@
 #define FUNC(x1,x2,x3,x4,x5) ((*func)(x1,x2,x3,x4,x5))
 #define DFUNC(i,j,k) ((*dfunc)(i,j,k))
 
+/*
+  coefficients c of m radial base functions (func) fitted to the
+  ndata values y(x) in x1...x2, with norm (lambda) and roughness
+  (omega) damping, by singular value decomposition; returns the
+  model and data sizes and chi^2
+*/
 void determine_coeff(COMP_PRECISION *c,int m,
 		     COMP_PRECISION *x,COMP_PRECISION *y, 
 		     int ndata,
@@ -134,6 +140,10 @@ void svd_solver(COMP_PRECISION *a,
   free(work);
 }
 
+/*
+  singular value decomposition of the m by n matrix a, with the
+  singular values in w and the matrix v
+*/
 void svd_driver(COMP_PRECISION *a,int m,int n,
 		COMP_PRECISION *v,
 		COMP_PRECISION *w)

@@ -17,11 +17,15 @@ void fit_base_functions(COMP_PRECISION,COMP_PRECISION,
 					   int ,COMP_PRECISION),
 			COMP_PRECISION (*)(int,int,int));
 
+/*
+  mod_modelbase: convert a layered model to Chebyshev or spline
+  radial base functions, see the usage message for the arguments
+*/
 int main(int argc, char **argv)
 {
  
   int i,lms,order,mode,iter,maxiter,hit;
-  COMP_PRECISION lambda,omega,vr,totmsize,
+  COMP_PRECISION lambda,omega,vr=0.0,totmsize,
     targetvr;
   int expect_gsh = 0;
   struct mod model[2];
@@ -93,8 +97,8 @@ int main(int argc, char **argv)
   model[1].radial_type=mode;
   model[1].n=order;
   /*
-     the new model holds scalar A and B coefficients only; these flags
-     were not set, so that write_model could use unallocated arrays
+    the new model holds scalar A and B coefficients only; these flags
+    were not set, so that write_model could use unallocated arrays
   */
   model[1].is_gsh=0;
   model[1].vector_field=FALSE;
@@ -178,8 +182,12 @@ int main(int argc, char **argv)
   return 0;
 }
 
-
-
+/*
+  fit the radial base functions f1 (damping weights f2) to each
+  coefficient of the model as a function of depth, with norm
+  (lambda) and roughness (omega) damping; returns the total model
+  size and the variance reduction
+*/
 void fit_base_functions(COMP_PRECISION lambda,
 			COMP_PRECISION omega,
 			COMP_PRECISION *totmodelsize,
