@@ -131,6 +131,10 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
   and the new programs xyz2gsh_quad (analysis by quadrature on regular
   global grids) and gsh2xyz_fast (synthesis by latitude rings); the
   original programs are kept, see bwgsh/README.md.
+- abadd and ab2scatter stop with an error if lmax cannot be read,
+  instead of continuing with an undefined value; write_coefficients.c
+  builds its output format without overlapping string copies (compiler
+  warnings).
 - calc_pt_corr read past its coefficient arrays for expansions with
   lmax < 50 (random output for the higher degrees); mod_modelbase
   crashed when writing the converted model (uninitialized flags);
@@ -139,6 +143,16 @@ legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
   Makefile rules for programs that could not be built (shsyn-xsection,
   single precision versions) were removed. shsyn-xsection and
   plot_xsection were originally contributed by Lukas Heiniger (2010).
+
+## Related software
+
+HC, a global mantle circulation code (https://github.com/geodynamics/hc),
+uses the same conventions for scalar and vector harmonics and the same
+coefficient format (its short format) for single expansions. In
+12/2026, the spherical harmonics routines of HC were compared with
+shansyn and SHTOOLS, and the Legendre recursion of HC was changed to
+the extended range recursion of shansyn (src/plgndr.c); see the HC
+README.
 
 ## Credits
 

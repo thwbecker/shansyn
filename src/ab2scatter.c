@@ -14,7 +14,10 @@ int main(int argc, char **argv)
 	    argv[0]);
     exit(-1);
   }  
-  fscanf(stdin,"%i",&lmax);
+  if(fscanf(stdin,"%i",&lmax) != 1){
+    fprintf(stderr,"%s: read error, expected lmax\n",argv[0]);
+    exit(-1);
+  }
   lmsize= (int)((((float)lmax)+1.0)*(((float)lmax)+2)/2.0);
   if((a=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL ||
      (b=(COMP_PRECISION *)calloc(lmsize,sizeof(COMP_PRECISION)))==NULL){

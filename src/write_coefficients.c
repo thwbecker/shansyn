@@ -73,16 +73,17 @@ void write_vector_coefficients(COMP_PRECISION **amp,
 			       FILE *out, int nexp)
 {
   int l,m,i,os;
-  char sout[HSTR_SIZE+1],buffer[HSTR_SIZE+1];
-  /* make the output string */
-  for(i=0;i<4;i++)
-    if(i==0){
-      sprintf(sout,"%s",ASCII_DATA_FORMAT);
-    }
-    else{
-      sprintf(buffer,"%s %s",sout,ASCII_DATA_FORMAT);
-      strncpy(sout,buffer,HSTR_SIZE);
-    }
+  char sout[HSTR_SIZE+1];
+  size_t len;
+  /* make the output string: four times the data format, appended in place */
+  sout[0] = 0;
+  for(i=0;i<4;i++){
+    len = strlen(sout);
+    if(i==0)
+      snprintf(sout+len,HSTR_SIZE+1-len,"%s",ASCII_DATA_FORMAT);
+    else
+      snprintf(sout+len,HSTR_SIZE+1-len," %s",ASCII_DATA_FORMAT);
+  }
   
   /* print a header? */
   if(print_lmax == 1)

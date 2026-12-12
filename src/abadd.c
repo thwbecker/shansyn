@@ -24,7 +24,10 @@ int main(int argc, char *argv[] )
     fprintf(stderr,"\n\n");
     exit(-1);
   }
-  fscanf(stdin,"%i",&lmax);
+  if(fscanf(stdin,"%i",&lmax) != 1){
+    fprintf(stderr,"%s: read error, expected lmax\n",argv[0]);
+    exit(-1);
+  }
 
   lmsize= (int)((((float)lmax)+1.0)*(((float)lmax)+2)/2.0);
   a=(double *)calloc(lmsize,sizeof(double));
