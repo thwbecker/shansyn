@@ -17,7 +17,7 @@ bdir=${1-$sdir/../bin/$(uname -m | awk '{print(tolower($1))}')}
 work=${2-$sdir/work/05_tomography}
 mod1=${3-s40rts.31.m.ab}
 mod2=${4-semucb-wm1.31.m.ab}
-url=https://raw.githubusercontent.com/thwbecker/seatree/master/legacy/python/data/hc/tomography
+url=https://raw.githubusercontent.com/thwbecker/seatree/master/python3/data/hc/tomography
 set -e
 bdir=$(cd $bdir; pwd)
 mkdir -p $work

@@ -103,7 +103,7 @@ The model file format is described in
 [doc/file_formats.md](doc/file_formats.md). A collection of
 tomography models in this format is part of SEATREE,
 https://github.com/thwbecker/seatree, in
-legacy/python/data/hc/tomography/, see examples/05_tomography.sh.
+python3/data/hc/tomography/, see examples/05_tomography.sh.
 
 ## Changes in 2026 that affect results
 
