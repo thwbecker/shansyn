@@ -63,7 +63,8 @@ C
       J1=I1+1
       Y0=0.
 C   BAIL OUT IF THERE ARE LESS THAN TWO POINTS TOTAL.
-      IF(I2-I1)13,17,8
+      IF((I2-I1).LT.0) GO TO 13
+      IF((I2-I1).EQ.0) GO TO 17
  8    A0=X(J1-1)
 C   SEARCH FOR DISCONTINUITIES.
       DO 3 I=J1,I2
@@ -77,13 +78,15 @@ C   SEARCH FOR DISCONTINUITIES.
  4    J1=J1-1
       J2=I-3
 C   SEE IF THERE ARE ENOUGH POINTS TO INTERPOLATE (AT LEAST THREE).
- 5    IF(J2+1-J1)9,10,11
+ 5    IF((J2+1-J1).LT.0) GO TO 9
+      IF((J2+1-J1).GT.0) GO TO 11
 C   ONLY TWO POINTS.  USE LINEAR INTERPOLATION.
- 10   J2=J2+2
+      J2=J2+2
       Y0=(Y(J2)-Y(J1))/(X(J2)-X(J1))
-      DO 15 J=1,3
-      Q(J,J1)=YY(J)
- 15   Q(J,J2)=YY(J)
+      DO J=1,3
+         Q(J,J1)=YY(J)
+         Q(J,J2)=YY(J)
+      ENDDO
       GO TO 12
 C   MORE THAN TWO POINTS.  DO SPLINE INTERPOLATION.
  11   A0=0.
@@ -96,22 +99,23 @@ C   CALCULATE DERIVITIVE AT NEAR END.
       B0=(Y(J1)*(H-H2)+Y(J1+1)*H2-Y(J1+2)*H)/Y0
       B1=B0
 C   EXPLICITLY REDUCE BANDED MATRIX TO AN UPPER BANDED MATRIX.
-      DO 1 I=J1,J2
-      H=X(I+1)-X(I)
-      Y0=Y(I+1)-Y(I)
-      H2=H*H
-      HA=H-A0
-      H2A=H-2.*A0
-      H3A=2.*H-3.*A0
-      H2B=H2*B0
-      Q(1,I)=H2/HA
-      Q(2,I)=-HA/(H2A*H2)
-      Q(3,I)=-H*H2A/H3A
-      F(1,I)=(Y0-H*B0)/(H*HA)
-      F(2,I)=(H2B-Y0*(2.*H-A0))/(H*H2*H2A)
-      F(3,I)=-(H2B-3.*Y0*HA)/(H*H3A)
-      A0=Q(3,I)
- 1    B0=F(3,I)
+      DO I=J1,J2
+         H=X(I+1)-X(I)
+         Y0=Y(I+1)-Y(I)
+         H2=H*H
+         HA=H-A0
+         H2A=H-2.*A0
+         H3A=2.*H-3.*A0
+         H2B=H2*B0
+         Q(1,I)=H2/HA
+         Q(2,I)=-HA/(H2A*H2)
+         Q(3,I)=-H*H2A/H3A
+         F(1,I)=(Y0-H*B0)/(H*HA)
+         F(2,I)=(H2B-Y0*(2.*H-A0))/(H*H2*H2A)
+         F(3,I)=-(H2B-3.*Y0*HA)/(H*H3A)
+         A0=Q(3,I)
+         B0=F(3,I)
+      ENDDO
 C   TAKE CARE OF LAST TWO ROWS.
       I=J2+1
       H=X(I+1)-X(I)
@@ -130,25 +134,28 @@ C   CALCULATE DERIVITIVE AT FAR END.
       Q(3,I)=(Y0*H2A+H2B)/(H*H2*(H-2.*A0))
       Q(2,I)=F(1,I)-Q(1,I)*Q(3,I)
 C   SOLVE UPPER BANDED MATRIX BY REVERSE ITERATION.
-      DO 2 J=J1,J2
-      K=I-1
-      Q(1,I)=F(3,K)-Q(3,K)*Q(2,I)
-      Q(3,K)=F(2,K)-Q(2,K)*Q(1,I)
-      Q(2,K)=F(1,K)-Q(1,K)*Q(3,K)
- 2    I=K
+      DO J=J1,J2
+         K=I-1
+         Q(1,I)=F(3,K)-Q(3,K)*Q(2,I)
+         Q(3,K)=F(2,K)-Q(2,K)*Q(1,I)
+         Q(2,K)=F(1,K)-Q(1,K)*Q(3,K)
+         I=K
+      ENDDO
       Q(1,I)=B1
 C   FILL IN THE LAST POINT WITH A LINEAR EXTRAPOLATION.
  9    J2=J2+2
-      DO 14 J=1,3
- 14   Q(J,J2)=YY(J)
+      DO J=1,3
+         Q(J,J2)=YY(J)
+      ENDDO
 C   SEE IF THIS DISCONTINUITY IS THE LAST.
- 12   IF(J2-I2)6,13,13
+ 12   IF((J2-I2).GE.0) GO TO 13
 C   NO.  GO BACK FOR MORE.
- 6    J1=J2+2
-      IF(J1-I2)8,8,7
+      J1=J2+2
+      IF((J1-I2).LE.0) GO TO 8
 C   THERE IS ONLY ONE POINT LEFT AFTER THE LATEST DISCONTINUITY.
- 7    DO 16 J=1,3
- 16   Q(J,I2)=YY(J)
+      DO J=1,3
+         Q(J,I2)=YY(J)
+      ENDDO
 C   FINI.
  13   RETURN
       END
@@ -186,21 +193,35 @@ C   GUARANTEE I WITHIN BOUNDS.
       I=MAX0(I,I1)
       I=MIN0(I,II)
 C   SEE IF X IS INCREASING OR DECREASING.
-      IF(X(I2)-X(I1))1,2,2
+C   (the arithmetic IFs of the original are written as IF ... GO TO
+C   with the same branches, including for NaN, which goes to the last
+C   label of an arithmetic IF)
+      IF((X(I2)-X(I1)).LT.0) GO TO 1
+      GO TO 2
 C   X IS DECREASING.  CHANGE I AS NECESSARY.
- 1    IF(S-X(I))3,3,4
- 4    I=I-1
-      IF(I-I1)11,6,1
- 3    IF(S-X(I+1))5,6,6
+ 1    IF((S-X(I)).LE.0) GO TO 3
+      I=I-1
+      IF((I-I1).LT.0) GO TO 11
+      IF((I-I1).EQ.0) GO TO 6
+      GO TO 1
+ 3    IF((S-X(I+1)).LT.0) GO TO 5
+      GO TO 6
  5    I=I+1
-      IF(I-II)3,6,7
+      IF((I-II).LT.0) GO TO 3
+      IF((I-II).EQ.0) GO TO 6
+      GO TO 7
 C   X IS INCREASING.  CHANGE I AS NECESSARY.
- 2    IF(S-X(I+1))8,8,9
- 9    I=I+1
-      IF(I-II)2,6,7
- 8    IF(S-X(I))10,6,6
+ 2    IF((S-X(I+1)).LE.0) GO TO 8
+      I=I+1
+      IF((I-II).LT.0) GO TO 2
+      IF((I-II).EQ.0) GO TO 6
+      GO TO 7
+ 8    IF((S-X(I)).LT.0) GO TO 10
+      GO TO 6
  10   I=I-1
-      IF(I-I1)11,6,8
+      IF((I-I1).LT.0) GO TO 11
+      IF((I-I1).EQ.0) GO TO 6
+      GO TO 8
  7    I=II
       GO TO 6
  11   I=I1
