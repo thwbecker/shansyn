@@ -56,7 +56,6 @@ int main(int argc, char *argv[] )
   struct GRD_HEADER *header;
   GMT_LONG dummy[4]={0,0,0,0};
   header=(struct GRD_HEADER *)calloc(1,sizeof(struct GRD_HEADER));
-  double wesn[6];
 #else  /* new GMT API */
   void *API;                        /* The API control structure */
   struct GMT_GRID *G = NULL;        /* Structure to hold output grid */

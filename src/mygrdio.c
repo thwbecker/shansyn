@@ -115,6 +115,9 @@ void my_gmt_write_grd(float *phival, BOOLEAN verbose,
     fprintf(stderr,"my_gmt_write_grd: error creating grid for GMT > 4 mode\n");
     exit(-1);
   }
+  /* the grid is not marked as geographic: GMT 6 would then replace
+     the values in the pole rows by their mean when writing, which is
+     wrong for vector components (vec_p.grd, vec_t.grd) */
   for(j=0;j < nlon;j++){
     for(i=0;i < nlat;i++){
       ij = GMT_Get_Index (*API, G->header, i, j);
@@ -127,7 +130,7 @@ void my_gmt_write_grd(float *phival, BOOLEAN verbose,
     fprintf(stderr,"my_gmt_write_grd: error writing grid, code %i\n",err);
     exit(-1);
   }
-  GMT_Destroy_Data(*API,G->data);
+  GMT_Destroy_Data(*API,&G);
 #endif
   if(verbose){
     fprintf(stderr,"%s: my_gmt_write_grd: written to %s\n",argv[0],grdfilename);

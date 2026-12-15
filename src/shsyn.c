@@ -39,9 +39,8 @@ int main(int argc, char **argv )
 
   char grdfilename[2000]="";
   FILE *out;
-#ifndef USE_GMT4
-  void *API;
-#endif
+  void *API;			/* GMT 6 session, not used with GMT 4 */
+  API = NULL;
   verbose=(BE_VERBOSE)?(TRUE):(FALSE);
   /* 
      handle command line arguments 

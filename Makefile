@@ -7,12 +7,9 @@
 ARCH := $(shell uname -m | awk '{print(tolower($$1))}')
 -include machine_dependent.$(ARCH).m
 
-#
-GLIB_CFLAGS := $(shell pkg-config --cflags glib-2.0)
-GLIB_LIBS   := $(shell pkg-config --libs glib-2.0)
 
 
-CFLAGS=-Wall $(GLIB_CFLAGS)
+CFLAGS=-Wall
 FFLAGS=-Wall
 #
 CFLAGS_OPT = -O2
@@ -21,27 +18,22 @@ FFLAGS_OPT = -O2
 CFLAGS_DEBUG = -g
 
 #
-# these are settings for GMT version < 5
+# GMT: version 6 is the default, with the flags from gmt-config. Only
+# GMT's public API (gmt.h) is used, so no other headers or libraries
+# (GDAL, glib, ...) are needed. 'make GMT=4' uses GMT 4 from GMT4HOME
+# and netcdf from NETCDFDIR instead. GMT_LIB_DBG is used for the debug
+# versions and can be set to a debug build of GMT.
 #
-#GMT_VERSION_OPTION = -DUSE_GMT4
-#GMT_INC = -I$(GMT4HOME)/include/ -I$(NETCDFDIR)/include 
-#GMT_LIB = -L$(GMT4HOME)/lib -lgmt -lpsl
-#
-GMTHOME=$(HOME)/progs/src/gmt/build/
-GMTHOME_DBG=$(GMTHOME)
-#GMTHOME_DBG=$(HOME)/progs/src/gmt/build_dbg/
-# these should be defined for newer versions of GMT >= 5
-
-#
+ifeq ($(GMT),4)
+GMT_VERSION_OPTION = -DUSE_GMT4
+GMT_INC = -I$(GMT4HOME)/include/ $(if $(NETCDFDIR),-I$(NETCDFDIR)/include)
+GMT_LIB = -L$(GMT4HOME)/lib -lgmt -lpsl $(if $(NETCDFDIR),-L$(NETCDFDIR)/lib) -lnetcdf
+else
 GMT_VERSION_OPTION =
-GMT_INC = -I$(GMTHOME)/include/gmt/  -I/usr/include/gdal/   # gmt-config --cflags
-GMT_LIB = $(GLIB_LIBS) -L$(GMTHOME)/lib/ -lgmt # gmt-config --libes
-GMT_LIB_DBG = $(GLIB_LIBS) -L$(GMTHOME_DBG)/lib/ -lgmt # gmt-config --libes
-#
-# netcdf should work with both
-#
-#NETCDF_LIB = -L$(NETCDFDIR)/lib/ -lnetcdf
-NETCDF_LIB = -L/usr/lib64/mpich/lib/ -lnetcdf
+GMT_INC = $(shell gmt-config --cflags)
+GMT_LIB = $(shell gmt-config --libs)
+endif
+GMT_LIB_DBG = $(GMT_LIB)
 
 
 
@@ -67,9 +59,11 @@ BDIR = bin/$(ARCH)/
 #
 # LAPACK and BLAS are required (SVD, tridiagonal systems, least squares)
 #
-MATHLIBS = -llapack -lblas
+MATHLIBS = -llapack -lblas -lm
+# all programs need the math library, some only get LDFLAGS
+LDFLAGS += -lm
 LAPACK_DEFINE = -DUSE_LAPACK
-INCLUDES = -Isrc $(GMT_INC) -I$(NETCDFDIR)/include $(GMT_VERSION_OPTION)
+INCLUDES = -Isrc $(GMT_INC) $(GMT_VERSION_OPTION)
 HFILES = src/abconvert.h   src/shana.h src/determine_coeff.h  src/precision.h  src/shsyn.h  src/shansyn.h src/auto_proto.h
 #	vectmath.h
 
@@ -165,21 +159,21 @@ clean:
 
 $(BDIR)/shana: $(SHANA_OBJS) 
 	$(CC) $(SHANA_OBJS)  $(INCLUDES) \
-		$(GMT_LIB) $(NETCDF_LIB) -o $@  $(MATHLIBS)  $(LDFLAGS) 
+		$(GMT_LIB) -o $@  $(MATHLIBS)  $(LDFLAGS) 
 
 $(BDIR)/shana.dbg: $(SHANA_OBJS_DBG) 
 	$(CC) $(SHANA_OBJS_DBG)  $(INCLUDES) \
-		$(GMT_LIB_DBG) $(NETCDF_LIB) -o $@  $(MATHLIBS)  $(LDFLAGS) 
+		$(GMT_LIB_DBG) -o $@  $(MATHLIBS)  $(LDFLAGS) 
 
 
 $(BDIR)/shsyn: $(SHSYN_OBJS) 
 	$(CC)  $(SHSYN_OBJS)  $(INCLUDES) \
-		$(GMT_LIB) $(NETCDF_LIB)  -o $@ $(MATHLIBS) $(LDFLAGS)
+		$(GMT_LIB)  -o $@ $(MATHLIBS) $(LDFLAGS)
 
 $(BDIR)/test_gmt: $(ODIR)/test_gmt.dbg.o $(ODIR)/mygrdio.dbg.o
 	$(CC)  $(ODIR)/test_gmt.dbg.o $(ODIR)/mygrdio.dbg.o \
 		$(INCLUDES) \
-		$(GMT_LIB_DBG) $(NETCDF_LIB)  -o $@ $(MATHLIBS) $(LDFLAGS)
+		$(GMT_LIB_DBG)  -o $@ $(MATHLIBS) $(LDFLAGS)
 
 $(BDIR)/plotlegendre: $(ODIR)/plotlegendre.o $(ODIR)/plgndr.o $(ODIR)/gauss_legendre.o
 	$(CC) $(ODIR)/plotlegendre.o  $(ODIR)/plgndr.o $(ODIR)/gauss_legendre.o \

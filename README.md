@@ -30,17 +30,29 @@ twenty years ago, so the coding is not very elegant.
 
 ## Quick start
 
-You need a C and a Fortran compiler, GMT (version 5 or later, only the
-public API is used), netCDF, and LAPACK/BLAS (linked with -llapack
--lblas by default, set MATHLIBS to change this, e.g. to -lopenblas).
-Settings such as GMTHOME are in the Makefile and can be overridden
-on the make command line, e.g. for GNU compilers and GMT installed
-under /usr:
+You need a C and a Fortran compiler, GMT, and LAPACK/BLAS (linked with
+-llapack -lblas by default, set MATHLIBS to change this, e.g. to
+-lopenblas). GMT 6 is the default: the compiler and linker flags are
+taken from `gmt-config --cflags` and `gmt-config --libs`, so
+`gmt-config` has to be in the path (on Debian/Ubuntu, it comes with
+the package `libgmt-dev`). Only GMT's public API (`gmt.h`) is used, so
+no other headers or libraries (e.g. GDAL or glib) are needed. GMT 4 can
+be used with
 
-    make GMTHOME=/usr GMT_INC=-I/usr/include/gmt NETCDFDIR=/usr \
-         NETCDF_LIB=-lnetcdf CC=gcc F77=gfortran \
+    make GMT=4 GMT4HOME=/path/to/gmt4 NETCDFDIR=/path/to/netcdf
+
+Other settings can be overridden on the make command line, e.g. for
+GNU compilers:
+
+    make CC=gcc F77=gfortran \
          CFLAGS="-Wall -DLINUX_SUBROUTINE_CONVENTION" \
-         FFLAGS="-O2 -x f77-cpp-input" FTRN_LIB=-lgfortran LDFLAGS=-lm
+         FFLAGS="-O2 -x f77-cpp-input" FTRN_LIB=-lgfortran
+
+Grids written by `shsyn` are not marked as geographic, because GMT 6
+would then replace the values in the pole rows by their mean when
+writing, which is wrong for the vector components. With GMT 4 and
+GMT 6, `shsyn` writes the same values and `shana` gives the same
+coefficients (tested in December 2026 with GMT 4.5.18 and 6.5.0).
 
 The Makefile also reads machine_dependent.$ARCH.m if it exists, but
 variables assigned later in the Makefile take precedence over settings
